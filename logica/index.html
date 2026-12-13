@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de lógica IDO</title>
+<meta name="claude:search" content="Simulador educativo de lógica de bloques para domótica, previo a programar un LOGO!: el alumno coloca y une bloques Y, O, NO, retardos a la conexión y a la desconexión, relé de impulsos, memoria y umbral analógico, activa las entradas con un clic y ve las salidas y el diagrama de tiempos en directo. Incluye retos con comprobación automática y la traducción del circuito a bloques de LOGO! Soft Comfort. Parecido a un editor de diagramas de funciones FUP o a un entrenador de autómatas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#e8edf5);--mute:light-dark(#5a6372,#9aa6b8);--line:light-dark(#dfe4ec,#273042);--card:light-dark(#f4f6fa,#151b25);--blue:#0a5cff;--red:#e6261f;--grn:#00a05a;--amb:#ffb400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select,input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 8px;min-height:40px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;padding-top:20px;padding-bottom:14px}
+header h1{font-size:clamp(28px,4.4vw,46px)}
+header p{margin:4px 0 0;opacity:.92;max-width:62ch}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:16px 0 10px}
+.tabs button{flex:none}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+</style>
+<header><div class="wrap"><div><h1>Simulador de lógica</h1><p>Coloca bloques, únelos y prueba tu circuito antes de pasar a LOGO!. Instalaciones domóticas · 2.º</p></div>
+<label style="display:flex;gap:8px;align-items:center">Alumno <input id="alumno" placeholder="Tu nombre" style="color:var(--ink);width:170px"></label></div></header>
+<main class="wrap">
+<div class="tabs" id="tabs"><button data-t="aprende">Aprende</button><button data-t="sim" class="on">Simula</button><button data-t="retos">Retos</button><button data-t="equipos">Equipos</button></div>
+
+<style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:14px;align-items:start}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}}
+.pal{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.pg>span{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 6px 2px}
+.pg>div{display:flex;flex-wrap:wrap;gap:6px}
+.pb{display:flex;align-items:center;gap:8px;text-align:left;width:196px;padding:6px 8px;min-height:52px;background:var(--bg)}
+.pb .ps{flex:none;width:40px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--blue);background:light-dark(#eef4ff,#172338);border:1.5px solid var(--blue)}
+.pb b{display:block;font-size:14px;line-height:1.2}.pb small{display:block;font-size:12px;color:var(--mute);line-height:1.2;font-family:ui-monospace,Menlo,monospace}
+.pb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.pg{flex:1 1 100%}.pb{width:calc(50% - 3px)}}
+.pb.io .ps{color:var(--grn);border-color:var(--grn);background:light-dark(#e9f8f0,#10261c)}.pb.q .ps{color:var(--red);border-color:var(--red);background:light-dark(#fdecec,#2a1414)}
+.tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.tool button{min-height:40px;padding:6px 12px;font-weight:600}
+.tool button:disabled{opacity:.45;cursor:default}#delsel:not(:disabled){border-color:var(--red);color:var(--red)}
+.meth{margin:6px 0 0;padding-left:20px}.meth li{margin:6px 0}.meth ul{margin:4px 0;padding-left:18px}
+.eqg h2{font-size:22px;margin:18px 0 8px}.eq dl{margin:6px 0 0}.eq dt{font-weight:800;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-top:6px}.eq dd{margin:2px 0 0}
+.cvwrap{overflow-x:auto;border-radius:14px}@media(max-width:700px){.cv{min-width:820px}}
+.cv{background:light-dark(#fbfcfe,#10151d);border:1px solid var(--line);border-radius:14px;touch-action:none;width:100%;display:block}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.panel h3{font-size:17px;margin-bottom:8px}
+.small{font-size:14px;color:var(--mute)}
+.ctl{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.ctl b{min-width:42px}
+.btn1{background:var(--grn)!important;color:#fff!important;border-color:var(--grn)!important}
+.obj{border-color:var(--blue);background:light-dark(#eef4ff,#111d33)}
+.fb{padding:8px 10px;border-radius:8px;margin-top:8px}
+.ok{background:color-mix(in srgb,var(--grn) 16%,transparent)}.ko{background:color-mix(in srgb,var(--amb) 22%,transparent)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
+</style>
+<section class="view on" id="v-sim">
+<div class="panel obj" id="obj" style="display:none"></div>
+<div class="lay"><div>
+<div class="pal" id="pal"></div>
+<div class="tool"><button id="undo" title="Ctrl+Z">↶ Deshacer</button><button id="redo" title="Ctrl+Y">↷ Rehacer</button><button id="delsel" disabled title="Supr">✕ Borrar seleccionado</button><button id="clear">Vaciar</button><span class="small" id="selinfo">Nada seleccionado</span></div>
+<div class="cvwrap"><svg class="cv" id="cv" viewBox="0 0 1000 540" role="img" aria-label="Zona de dibujo del circuito de bloques"></svg></div>
+<p class="small">Arrastra los bloques por su cuerpo. Para unir: toca el punto de salida (derecha) de un bloque y después un punto de entrada (izquierda) de otro. Toca un cable para borrarlo. Para borrar un bloque, selecciónalo y pulsa la × roja (o la tecla Supr). Las líneas verdes llevan un 1. Pensado para ordenador; en el móvil, desliza la barra de abajo para ver todo el dibujo.</p>
+<div class="panel" id="chartp" style="display:none"><h3>Diagrama de tiempos (últimos 30 s)</h3><p class="small" style="margin:0 0 6px">Aparece porque tu circuito tiene un bloque que depende del tiempo (retardo, telerruptor o memoria).</p><svg id="chart" width="100%" height="10" role="img" aria-label="Diagrama de tiempos de entradas y salidas"></svg></div>
+</div>
+<div>
+<div class="panel"><h3>Entradas</h3><div id="ins"></div><p class="small">Interruptor o sensor: un toque lo activa o lo desactiva. Pulsador: solo vale 1 mientras lo mantienes. Con el teclado, las teclas 1 a 8 accionan I1 a I8, y puedes mantener varias a la vez.</p></div>
+<div class="panel" id="timep" style="display:none"><h3>Tiempo</h3><div class="row"><span id="clock" style="font-weight:800;font-size:20px;min-width:70px">0,0 s</span><button id="pause">Pausa</button><select id="speed" aria-label="Velocidad"><option value="1">×1</option><option value="5">×5</option><option value="20">×20</option></select><button id="rst">Reiniciar</button></div></div>
+<div class="panel" id="props"><h3>Bloque seleccionado</h3><p class="small">Toca un bloque para ver y cambiar sus parámetros.</p></div>
+<div class="panel"><h3>En LOGO! Soft Comfort</h3><div id="logo" class="small"></div></div>
+</div></div>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h3{font-size:19px;margin:6px 0}
+.sym{font-size:30px;font-weight:800;color:var(--blue)}
+.reto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.reto.done{border-color:var(--grn)}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:light-dark(#eef4ff,#1a2740);margin-left:6px;font-weight:600}
+</style>
+<section class="view" id="v-aprende"></section>
+<section class="view" id="v-retos"></section>
+<section class="view" id="v-equipos"></section>
+<p class="small" style="margin:24px 0">Herramienta de aprendizaje: los nombres y el comportamiento de los bloques siguen los de LOGO! de forma simplificada. Tu progreso se guarda en este navegador.</p>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>(Math.round(x*10)/10).toLocaleString('es-ES');
+const NS='http://www.w3.org/2000/svg';
+// ---------- tipos de bloque ----------
+const T={
+ in:{n:'Entrada digital',ins:0,logo:'Entrada'}, ain:{n:'Entrada analógica',ins:0,logo:'Entrada analógica'}, out:{n:'Salida',ins:1,logo:'Salida'},
+ and:{n:'Y',sym:'&',ins:2,logo:'AND (GF)'}, or:{n:'O',sym:'≥1',ins:2,logo:'OR (GF)'}, not:{n:'NO',sym:'1',ins:1,logo:'NOT (GF)',neg:true},
+ ton:{n:'Retardo a la conexión',sym:'TON',ins:1,logo:'Retardo a la conexión (SF)'}, tof:{n:'Retardo a la desconexión',sym:'TOF',ins:1,logo:'Retardo a la desconexión (SF)'},
+ ri:{n:'Relé de impulsos (telerruptor)',sym:'RI',ins:1,logo:'Relé de impulsos (SF)'}, rs:{n:'Memoria (marcha-paro)',sym:'RS',ins:2,pl:['S','R'],logo:'Relé autoenclavador (SF)'},
+ umb:{n:'Umbral analógico',sym:'<>',ins:1,logo:'Conmutador analógico de valor umbral (SF)'}};
+const PALG=[['Lógica básica · GF',[['and','&','Y · AND','S = E1 Y E2'],['or','≥1','O · OR','S = E1 O E2'],['not','1○','NO · NOT','S = NO E1']]],
+ ['Tiempo · SF',[['ton','TON','Retardo a conexión','E dura T → 1'],['tof','TOF','Retardo a desconex.','sin E, sigue T']]],
+ ['Memoria · SF',[['ri','RI','Telerruptor','impulso → cambia'],['rs','RS','Memoria (marcha-paro)','S → 1 · R → 0']]],
+ ['Analógica · SF',[['umb','<>','Umbral (sensor)','valor < U → 1']]],
+ ['Entradas y salidas',[['in','I','+ Digital','pulsador, sensor'],['ain','AI','+ Analógica','luz, temperatura'],['out','Q','+ Salida','luz, sirena']]]];
+// ---------- modelo ----------
+let M={blocks:[],links:[]}, ST={}, IN={}, t=0, running=true, speed=1, sel=null, wiring=null, reto=null, hist=[], H={}, done={}, nid=1;
+const KEY='tallerIDO.logica.v1';
+const nIns=b=>b.type==='and'||b.type==='or'?(b.n||2):T[b.type].ins;
+const bh=b=>b.type==='in'||b.type==='ain'?50:Math.max(56,nIns(b)*26+18), bw=b=>b.type==='in'||b.type==='ain'?150:b.type==='out'?150:112;
+function mk(type,x,y,extra={}){const b={id:'b'+(nid++),type,x,y,...extra};
+ if(type==='in'){const k=M.blocks.filter(q=>q.type==='in').length+1;b.name=b.name||'I'+k;b.label=b.label||'Interruptor';b.kind=b.kind||'switch';}
+ if(type==='ain'){const k=M.blocks.filter(q=>q.type==='ain').length+1;b.name=b.name||'AI'+k;b.label=b.label||'Sensor de luz';b.unit=b.unit||'lux';b.max=b.max||1000;}
+ if(type==='out'){const k=M.blocks.filter(q=>q.type==='out').length+1;b.name=b.name||'Q'+k;b.label=b.label||'Luz';}
+ if(type==='ton'||type==='tof')b.T=b.T||5; if(type==='umb'){b.mode=b.mode||'<';b.val=b.val??50;}
+ if(type==='and'||type==='or')b.n=b.n||2; return b;}
+const port=(b,k)=>({x:b.x,y:b.y+bh(b)*(k+1)/(nIns(b)+1)}), oport=b=>({x:b.x+bw(b),y:b.y+bh(b)/2});
+// ---------- motor ----------
+function evalNet(m,st,inp,dt){
+ const val={};
+ for(const b of m.blocks){const s=st[b.id]||(st[b.id]={v:0,e:0,p:0});
+  if(['ton','tof','ri','rs'].includes(b.type))val[b.id]=s.v;
+  if(b.type==='in')val[b.id]=inp[b.name]?1:0; if(b.type==='ain')val[b.id]=+(inp[b.name]??0);}
+ const src={}; for(const l of m.links)src[l.to+':'+l.port]=l.from;
+ const g=(b,k,def)=>{const f=src[b.id+':'+k];return f!==undefined&&val[f]!==undefined?val[f]:def;};
+ for(let pass=0;pass<12;pass++){let ch=false;
+  for(const b of m.blocks){let v;
+   if(b.type==='and'){v=1;for(let k=0;k<nIns(b);k++)if(!g(b,k,1))v=0;}
+   else if(b.type==='or'){v=0;for(let k=0;k<nIns(b);k++)if(g(b,k,0))v=1;}
+   else if(b.type==='not')v=g(b,0,0)?0:1;
+   else if(b.type==='umb'){const a=g(b,0,0);v=(b.mode==='<'?a<b.val:a>b.val)?1:0;}
+   else if(b.type==='out')v=g(b,0,0)?1:0; else continue;
+   if(val[b.id]!==v){val[b.id]=v;ch=true;}}
+  if(!ch)break;}
+ if(dt>0)for(const b of m.blocks){const s=st[b.id],i=g(b,0,0)?1:0;
+  if(b.type==='ton'){if(i){s.e+=dt;s.v=s.e>=b.T-1e-9?1:0;}else{s.e=0;s.v=0;}}
+  if(b.type==='tof'){if(i){s.v=1;s.e=0;}else if(s.v){s.e+=dt;if(s.e>=b.T-1e-9){s.v=0;s.e=0;}}}
+  if(b.type==='ri'){if(i&&!s.p)s.v=s.v?0:1;s.p=i;}
+  if(b.type==='rs'){const S_=g(b,0,0),R_=g(b,1,0);if(R_)s.v=0;else if(S_)s.v=1;}}
+ return val;}
+// ---------- dibujo ----------
+const cv=$('#cv');
+function draw(val){val=val||{};let h='';
+ for(const [i,l] of M.links.entries()){const a=M.blocks.find(b=>b.id===l.from),c=M.blocks.find(b=>b.id===l.to);if(!a||!c)continue;
+  const p=oport(a),q=port(c,l.port),mx=(p.x+q.x)/2,on=a.type==='ain'?false:!!val[a.id];
+  h+=`<path d="M${p.x} ${p.y} C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}" fill="none" stroke="${on?'#00a05a':'#9aa6b8'}" stroke-width="${on?5:3}" data-link="${i}" style="cursor:pointer"/><path d="M${p.x} ${p.y} C${mx} ${p.y} ${mx} ${q.y} ${q.x} ${q.y}" fill="none" stroke="transparent" stroke-width="16" data-link="${i}" style="cursor:pointer"/>`;}
+ for(const b of M.blocks){const w=bw(b),hh=bh(b),on=!!val[b.id],isSel=sel===b.id,fix=b.fixed;
+  h+=`<g data-b="${b.id}" transform="translate(${b.x} ${b.y})">`;
+  if(b.type==='in'||b.type==='ain'){const v=b.type==='ain'?f1(+(IN[b.name]??0))+' '+esc(b.unit):'';
+   h+=`<rect width="${w}" height="${hh}" rx="10" fill="${on&&b.type==='in'?'#e3f6ec':'#fff'}" stroke="${isSel?'#0a5cff':'#00a05a'}" stroke-width="${isSel?4:2.5}"/>`;
+   if(b.type==='in')h+=`<circle cx="24" cy="${hh/2}" r="14" fill="${on?'#00a05a':'#fff'}" stroke="#00a05a" stroke-width="3" data-press="${b.id}" style="cursor:pointer"/>`;
+   h+=`<text x="${b.type==='in'?46:12}" y="20" font-size="15" font-weight="800" fill="#0e1116">${esc(b.name)}</text><text x="${b.type==='in'?46:12}" y="38" font-size="12" fill="#5a6372">${esc(b.type==='ain'?v:b.label)}</text>`;
+   h+=`<circle cx="${w}" cy="${hh/2}" r="8" fill="#fff" stroke="#0e1116" stroke-width="2.5" data-out="${b.id}" style="cursor:crosshair"/>`;}
+  else if(b.type==='out'){h+=`<rect width="${w}" height="${hh}" rx="10" fill="#fff" stroke="${isSel?'#0a5cff':'#e6261f'}" stroke-width="${isSel?4:2.5}"/><circle cx="${w-26}" cy="${hh/2}" r="14" fill="${on?'#ffb400':'#fff'}" stroke="#e6261f" stroke-width="3"/><text x="18" y="24" font-size="15" font-weight="800" fill="#0e1116">${esc(b.name)}</text><text x="18" y="42" font-size="12" fill="#5a6372">${esc(b.label)}</text>`;}
+  else{const ty=T[b.type];h+=`<rect width="${w}" height="${hh}" rx="8" fill="${on?'#e3f6ec':'#eef4ff'}" stroke="${isSel?'#0e1116':'#0a5cff'}" stroke-width="${isSel?4:2.5}"/><text x="${w/2}" y="${hh/2+(b.type==='ton'||b.type==='tof'||b.type==='umb'?2:9)}" font-size="${ty.sym.length>2?18:26}" font-weight="800" text-anchor="middle" fill="#0a5cff">${b.type==='umb'?esc(b.mode+' '+b.val):ty.sym}</text>`;
+   if(b.type==='ton'||b.type==='tof')h+=`<text x="${w/2}" y="${hh/2+22}" font-size="12" text-anchor="middle" fill="#0e1116">T = ${f1(b.T)} s</text>`;
+   if(b.type==='umb')h+=`<text x="${w/2}" y="${hh/2+22}" font-size="11" text-anchor="middle" fill="#0e1116">umbral</text>`;
+   if(ty.pl)ty.pl.forEach((p,k)=>{h+=`<text x="10" y="${hh*(k+1)/(nIns(b)+1)+5}" font-size="13" font-weight="800" fill="#0a5cff">${p}</text>`;});
+   if(ty.neg)h+=`<circle cx="${w+7}" cy="${hh/2}" r="7" fill="#fff" stroke="#0a5cff" stroke-width="2.5"/>`;
+   h+=`<circle cx="${w+(ty.neg?14:0)}" cy="${hh/2}" r="8" fill="#fff" stroke="#0e1116" stroke-width="2.5" data-out="${b.id}" style="cursor:crosshair"/>`;}
+  for(let k=0;k<nIns(b);k++){const yy=hh*(k+1)/(nIns(b)+1);h+=`<circle cx="0" cy="${yy}" r="8" fill="${wiring?'#ffb400':'#fff'}" stroke="#0e1116" stroke-width="2.5" data-in="${b.id}:${k}" style="cursor:pointer"/>`;}
+  if(isSel&&!fix)h+=`<g data-delb="${b.id}" style="cursor:pointer"><circle cx="${w-2}" cy="2" r="12" fill="#e6261f"/><text x="${w-2}" y="7" font-size="15" font-weight="800" text-anchor="middle" fill="#fff" data-delb="${b.id}">×</text></g>`;
+  if(fix)h+=`<title>Fijo en este reto</title>`;
+  h+=`</g>`;}
+ if(!M.blocks.length)h+=`<text x="500" y="270" text-anchor="middle" font-size="18" fill="#9aa6b8">Añade bloques con los botones de arriba o carga un reto</text>`;
+ cv.innerHTML=h;}
+// coordenadas
+function pt(e){const p=cv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(cv.getScreenCTM().inverse());}
+let drag=null;
+cv.addEventListener('pointerdown',e=>{const tg=e.target,d=tg.dataset;
+ if(d.delb||tg.closest('[data-delb]')){const id=d.delb||tg.closest('[data-delb]').dataset.delb;delBlock(id);return;}
+ if(d.press){const b=M.blocks.find(x=>x.id===d.press);if(b.kind==='push'){IN[b.name]=1;cv.setPointerCapture(e.pointerId);drag={press:b.name};}else{IN[b.name]=IN[b.name]?0:1;}renderIns();return;}
+ if(d.out){wiring=d.out;toast('Ahora toca una entrada (punto de la izquierda) de otro bloque');draw(lastVal);return;}
+ if(d.in){if(!wiring){toast('Primero toca el punto de salida (derecha) de otro bloque');return;}const[id,k]=d.in.split(':');const from=M.blocks.find(b=>b.id===wiring),to=M.blocks.find(b=>b.id===id);
+  if(from.id===to.id){wiring=null;draw(lastVal);return;}
+  if(from.type==='ain'&&to.type!=='umb'){toast('Una entrada analógica solo puede ir a un bloque Umbral');wiring=null;draw(lastVal);return;}
+  if(to.type==='umb'&&from.type!=='ain'){toast('El bloque Umbral necesita una entrada analógica (AI)');wiring=null;draw(lastVal);return;}
+  push();M.links=M.links.filter(l=>!(l.to===id&&l.port===+k));M.links.push({from:from.id,to:id,port:+k});wiring=null;save();refresh();return;}
+ if(d.link!==undefined){push();M.links.splice(+d.link,1);save();refresh();toast('Cable borrado');return;}
+ const g=tg.closest('[data-b]');
+ if(g){const b=M.blocks.find(x=>x.id===g.dataset.b),p=pt(e);drag={b,dx:p.x-b.x,dy:p.y-b.y,moved:false,start:JSON.stringify(M)};cv.setPointerCapture(e.pointerId);sel=b.id;renderProps();draw(lastVal);return;}
+ wiring=null;sel=null;renderProps();draw(lastVal);});
+cv.addEventListener('pointermove',e=>{if(!drag||!drag.b)return;const p=pt(e);drag.b.x=Math.max(0,Math.min(1000-bw(drag.b)-16,p.x-drag.dx));drag.b.y=Math.max(0,Math.min(540-bh(drag.b),p.y-drag.dy));drag.moved=true;draw(lastVal);});
+const endDrag=()=>{if(drag&&drag.press){IN[drag.press]=0;renderIns();}if(drag&&drag.b&&drag.moved){hist.push(drag.start);fut=[];save();}drag=null;};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+// ---------- paneles ----------
+function renderIns(){const ins=M.blocks.filter(b=>b.type==='in'||b.type==='ain');
+ $('#ins').innerHTML=ins.length?ins.map(b=>b.type==='in'?`<div class="ctl"><b>${esc(b.name)}</b><button data-ib="${b.id}" class="${IN[b.name]?'btn1':''}" style="flex:1">${esc(b.label)} · ${b.kind==='push'?'pulsador':'interruptor'} · ${IN[b.name]?1:0}</button></div>`:`<div class="ctl"><b>${esc(b.name)}</b><input type="range" min="0" max="${b.max}" value="${+(IN[b.name]??0)}" data-ia="${b.name}" style="flex:1" aria-label="${esc(b.label)}"><span>${f1(+(IN[b.name]??0))} ${esc(b.unit)}</span></div>`).join(''):'<p class="small">Sin entradas.</p>';}
+$('#ins').addEventListener('pointerdown',e=>{const id=e.target.dataset.ib;if(!id)return;const b=M.blocks.find(x=>x.id===id);if(b.kind==='push'){IN[b.name]=1;e.target.setPointerCapture(e.pointerId);}else IN[b.name]=IN[b.name]?0:1;renderIns();});
+$('#ins').addEventListener('pointerup',e=>{const id=e.target.dataset.ib;if(!id)return;const b=M.blocks.find(x=>x.id===id);if(b&&b.kind==='push'){IN[b.name]=0;renderIns();}});
+$('#ins').addEventListener('input',e=>{const n=e.target.dataset.ia;if(n){IN[n]=+e.target.value;e.target.nextElementSibling.textContent=f1(IN[n])+' '+M.blocks.find(b=>b.name===n).unit;}});
+function renderProps(){const b=M.blocks.find(x=>x.id===sel),P=$('#props');
+ $('#delsel').disabled=!b||!!b.fixed;$('#selinfo').textContent=b?('Seleccionado: '+T[b.type].n+(b.name?' '+b.name:'')+(b.fixed?' (fijo en el reto)':'')):'Nada seleccionado';
+ if(!b){P.innerHTML='<h3>Bloque seleccionado</h3><p class="small">Toca un bloque para ver y cambiar sus parámetros.</p>';return;}
+ let h=`<h3>${esc(T[b.type].n)}${b.name?' · '+esc(b.name):''}</h3>`;
+ if((b.type==='in'||b.type==='out'||b.type==='ain')&&!b.fixed)h+=`<div class="ctl">Nombre <input data-p="label" value="${esc(b.label)}" style="flex:1"></div>`;
+ if(b.type==='in'&&!b.fixed)h+=`<div class="ctl">Tipo <select data-p="kind"><option value="switch"${b.kind==='switch'?' selected':''}>Interruptor o sensor (se queda)</option><option value="push"${b.kind==='push'?' selected':''}>Pulsador (solo mientras se pulsa)</option></select></div>`;
+ if(b.type==='and'||b.type==='or')h+=`<div class="ctl">Entradas <select data-p="n"><option${b.n===2?' selected':''}>2</option><option${b.n===3?' selected':''}>3</option><option${b.n===4?' selected':''}>4</option></select></div><p class="small">${b.type==='and'?'Una entrada de la Y sin conectar cuenta como 1 (como en LOGO!).':'Una entrada de la O sin conectar cuenta como 0.'}</p>`;
+ if(b.type==='ton'||b.type==='tof')h+=`<div class="ctl">Tiempo T <input type="number" min="0.5" step="0.5" data-p="T" value="${b.T}" style="width:90px"> s</div><p class="small">${b.type==='ton'?'Espera T con la entrada activada y luego enciende. Apaga al momento.':'Enciende al momento. Al quitar la entrada, espera T y apaga. Si vuelve la entrada, el tiempo empieza de nuevo.'}</p>`;
+ if(b.type==='umb')h+=`<p class="small">Convierte el valor de un sensor analógico (por ejemplo, luz en lux) en 0 o 1. Conéctale una entrada analógica (+ Analógica).</p><div class="ctl">Se activa si el valor es <select data-p="mode"><option value="<"${b.mode==='<'?' selected':''}>menor que</option><option value=">"${b.mode==='>'?' selected':''}>mayor que</option></select><input type="number" data-p="val" value="${b.val}" style="width:90px"></div>`;
+ if(b.type==='ri')h+=`<p class="small">Cada impulso en la entrada cambia el estado de la salida. Mantener pulsado cuenta como un solo impulso.</p>`;
+ if(b.type==='rs')h+=`<p class="small">S activa la salida y se queda activada. R la desactiva. Si llegan las dos a la vez, manda R.</p>`;
+ if(b.type==='not')h+=`<p class="small">La salida es lo contrario de la entrada.</p>`;
+ h+=`<p class="small">En LOGO!: <b>${esc(T[b.type].logo)}</b></p>`;
+ const free=[];for(let k=0;k<nIns(b);k++)if(!M.links.some(l=>l.to===b.id&&l.port===k))free.push(k);
+ if(free.length&&!reto&&!['in','ain','out','umb'].includes(b.type))h+=`<button id="autoin" style="margin-bottom:8px">Crear y conectar ${free.length} entrada${free.length>1?'s':''} libre${free.length>1?'s':''}</button>`;
+ if(!b.fixed)h+=`<button id="del" style="border-color:var(--red);color:var(--red)">Borrar bloque</button>`;else h+=`<p class="small">Este bloque es fijo en el reto.</p>`;
+ P.innerHTML=h;}
+$('#props').addEventListener('change',e=>{const k=e.target.dataset.p;if(!k)return;const b=M.blocks.find(x=>x.id===sel);push();let v=e.target.value;
+ if(k==='n'){v=+v;M.links=M.links.filter(l=>!(l.to===b.id&&l.port>=v));} if(k==='T')v=Math.max(.5,+v||1); if(k==='val')v=+v;
+ b[k]=v;save();refresh();});
+function delBlock(id){const b=M.blocks.find(x=>x.id===id);if(!b||b.fixed)return;push();M.blocks=M.blocks.filter(x=>x.id!==id);M.links=M.links.filter(l=>l.from!==id&&l.to!==id);if(b.name&&b.type==='in')delete IN[b.name];sel=null;save();refresh();toast('Bloque borrado (puedes deshacer)');}
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();delBlock(sel);}});
+$('#props').addEventListener('click',e=>{if(e.target.id==='autoin'){const b=M.blocks.find(x=>x.id===sel);push();
+  for(let k=0;k<nIns(b);k++){if(M.links.some(l=>l.to===b.id&&l.port===k))continue;const used=new Set(M.blocks.filter(x=>x.type==='in').map(x=>x.name));let n=1;while(used.has('I'+n))n++;if(n>8){toast('Máximo 8 entradas');break;}
+   const y=Math.min(470,Math.max(0,b.y+bh(b)*(k+1)/(nIns(b)+1)-25));const ib=mk('in',20,y,{name:'I'+n,label:'Interruptor '+n,kind:'switch'});M.blocks.push(ib);M.links.push({from:ib.id,to:b.id,port:k});}
+  save();refresh();return;}
+ if(e.target.id==='del')delBlock(sel);});
+$('#pal').innerHTML=PALG.map(([g,items])=>`<div class="pg"><span>${g}</span><div>${items.map(([k,sy,n,a])=>`<button class="pb${k==='in'||k==='ain'?' io':k==='out'?' q':''}" data-add="${k}" title="${esc(n)}: ${esc(a)}"><span class="ps">${esc(sy)}</span><span><b>${esc(n)}</b><small>${esc(a)}</small></span></button>`).join('')}</div></div>`).join('');
+$('#pal').addEventListener('click',e=>{const bt=e.target.closest('[data-add]');const k=bt&&bt.dataset.add;if(!k)return;
+ if(reto&&['in','ain','out'].includes(k)){toast('En los retos las entradas y salidas ya están puestas');return;}
+ if(k==='in'&&M.blocks.filter(b=>b.type==='in').length>=8){toast('Máximo 8 entradas');return;}
+ push();const n=M.blocks.length;const x=k==='in'||k==='ain'?20:k==='out'?820:300+(n%4)*90,y=k==='in'||k==='ain'?20+(M.blocks.filter(b=>b.type===k).length)*64:k==='out'?40+M.blocks.filter(b=>b.type==='out').length*80:40+(n%5)*90;
+ const b=mk(k,x,Math.min(y,470));M.blocks.push(b);sel=b.id;save();refresh();});
+function logoText(){if(!M.blocks.length)return 'Cuando montes un circuito, aquí verás cómo hacerlo en LOGO!.';
+ const name=b=>b.name||(T[b.type].logo.replace(/ \((GF|SF)\)/,'')+' '+(M.blocks.filter(x=>x.type===b.type).indexOf(b)+1));
+ const ls=M.links.map(l=>{const a=M.blocks.find(b=>b.id===l.from),c=M.blocks.find(b=>b.id===l.to);if(!a||!c)return'';const pl=T[c.type].pl?' (entrada '+T[c.type].pl[l.port]+')':'';return `<li>${esc(name(a))} → ${esc(name(c))}${pl}</li>`;}).join('');
+ const bs=M.blocks.filter(b=>!['in','ain','out'].includes(b.type)).map(b=>`<li>${esc(name(b))} · ${esc(T[b.type].logo.match(/\((GF|SF)\)/)[0])}${b.T?' · T = '+f1(b.T)+' s':''}${b.type==='umb'?' · '+esc(b.mode==='<'?'menor que ':'mayor que ')+b.val:''}</li>`).join('');
+ return `<b>Bloques que tendrás que colocar:</b><ul style="margin:4px 0 8px;padding-left:18px">${bs||'<li>Ninguno todavía</li>'}</ul><b>Uniones:</b><ul style="margin:4px 0;padding-left:18px">${ls||'<li>Ninguna todavía</li>'}</ul>`;}
+// ---------- historial y tiempos ----------
+function chart(){const svg=$('#chart'),ios=M.blocks.filter(b=>b.type==='in'||b.type==='out');const W=svg.clientWidth||600,row=28,Hh=Math.max(40,ios.length*row+18);svg.setAttribute('height',Hh);svg.setAttribute('viewBox',`0 0 ${W} ${Hh}`);
+ let h='';const x0=46,span=30,sx=(W-x0-8)/span;
+ for(let s=0;s<=span;s+=5){const x=x0+s*sx;h+=`<line x1="${x}" y1="0" x2="${x}" y2="${Hh-14}" stroke="#dfe4ec"/><text x="${x}" y="${Hh-2}" font-size="10" text-anchor="${s===span?'end':'middle'}" fill="#9aa6b8">${s===span?'ahora':'−'+(span-s)}</text>`;}
+ ios.forEach((b,i)=>{const y=i*row+20,arr=H[b.name]||[];h+=`<text x="4" y="${y}" font-size="12" font-weight="800" fill="${b.type==='in'?'#00a05a':'#e6261f'}">${esc(b.name)}</text>`;
+  if(arr.length){let d='';arr.forEach(([tt,v],j)=>{const x=x0+(tt-(t-span))*sx,yy=y-(v?14:0);if(x<x0)return;d+=(d?'L':'M')+x.toFixed(1)+' '+(d?(arr[j-1]&&arr[j-1][1]!==v?(y-(arr[j-1][1]?14:0))+'L'+x.toFixed(1)+' ':''):'')+yy;});h+=`<path d="${d}" fill="none" stroke="${b.type==='in'?'#00a05a':'#e6261f'}" stroke-width="2.5"/>`;}});
+ svg.innerHTML=h;}
+let lastVal={}, acc=0, lastRec=-1;
+function tick(){if(running){const st=0.05;for(let k=0;k<speed;k++){lastVal=evalNet(M,ST,IN,st);t+=st;}
+  if(t-lastRec>=0.1){lastRec=t;for(const b of M.blocks)if(b.type==='in'||b.type==='out'){const a=H[b.name]||(H[b.name]=[]);a.push([t,b.type==='in'?(IN[b.name]?1:0):(lastVal[b.id]?1:0)]);while(a.length&&a[0][0]<t-31)a.shift();}}
+  $('#clock').textContent=f1(t)+' s';} else lastVal=evalNet(M,ST,IN,0);
+ if(!drag||!drag.b)draw(lastVal);}
+setInterval(tick,50);setInterval(()=>{const need=M.blocks.some(b=>['ton','tof','ri','rs'].includes(b.type));$('#chartp').style.display=need?'block':'none';$('#timep').style.display=need?'block':'none';if(need&&document.querySelector('#v-sim.on'))chart();},250);
+const keyDown=new Set();
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;const n=+e.key;if(!(n>=1&&n<=8)||e.repeat)return;const b=M.blocks.find(x=>x.type==='in'&&x.name==='I'+n);if(!b)return;e.preventDefault();
+ if(b.kind==='push'){IN[b.name]=1;keyDown.add(b.name);}else IN[b.name]=IN[b.name]?0:1;renderIns();});
+document.addEventListener('keyup',e=>{const n=+e.key;if(!(n>=1&&n<=8))return;const nm='I'+n;if(keyDown.has(nm)){keyDown.delete(nm);IN[nm]=0;renderIns();}});
+$('#pause').onclick=()=>{running=!running;$('#pause').textContent=running?'Pausa':'Seguir';};
+$('#speed').onchange=e=>speed=+e.target.value;
+$('#rst').onclick=()=>{ST={};t=0;H={};lastRec=-1;Object.keys(IN).forEach(k=>{const b=M.blocks.find(x=>x.name===k);if(b&&b.type==='in')IN[k]=0;});renderIns();};
+let fut=[];
+function push(){hist.push(JSON.stringify(M));if(hist.length>50)hist.shift();fut=[];}
+function undo(){const p=hist.pop();if(!p){toast('No hay nada que deshacer');return;}fut.push(JSON.stringify(M));M=JSON.parse(p);sel=null;save();refresh();toast('Deshecho');}
+function redo(){const p=fut.pop();if(!p){toast('No hay nada que rehacer');return;}hist.push(JSON.stringify(M));M=JSON.parse(p);sel=null;save();refresh();toast('Rehecho');}
+$('#undo').onclick=undo;$('#redo').onclick=redo;$('#delsel').onclick=()=>{if(sel)delBlock(sel);};
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undo();}else if((e.ctrlKey||e.metaKey)&&(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z'))){e.preventDefault();redo();}});
+$('#clear').onclick=()=>{push();M.blocks=M.blocks.filter(b=>b.fixed);M.links=[];sel=null;save();refresh();};
+function refresh(){renderIns();renderProps();$('#logo').innerHTML=logoText();draw(lastVal);renderObj();}
+function toast(s){const el=$('#toast');el.textContent=s;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',2200);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({M,done,reto,nid,name:$('#alumno').value}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){M=d.M||M;done=d.done||{};reto=d.reto||null;nid=d.nid||100;$('#alumno').value=d.name||'';}}catch(e){}}
+$('#alumno').addEventListener('input',save);
+// ---------- retos ----------
+const sw=(n,l)=>({type:'in',name:n,label:l,kind:'switch'}), pu=(n,l)=>({type:'in',name:n,label:l,kind:'push'}), an=(n,l,u,mx)=>({type:'ain',name:n,label:l,unit:u,max:mx}), q=(n,l)=>({type:'out',name:n,label:l});
+const RETOS=[
+ {id:'n1',t:'Una luz, un interruptor',lvl:'1 · inicio',txt:'La luz (Q1) se enciende cuando el interruptor (I1) está activado. Une la entrada directamente a la salida.',io:[sw('I1','Interruptor'),q('Q1','Luz')],comb:v=>v.I1,hint:'No hace falta ningún bloque: un cable de I1 a Q1.'},
+ {id:'n2',t:'Mando a dos manos',lvl:'1 · inicio',txt:'La prensa (Q1) solo baja si se pulsan a la vez el mando izquierdo (I1) y el derecho (I2).',io:[sw('I1','Mano izquierda'),sw('I2','Mano derecha'),q('Q1','Prensa')],comb:v=>v.I1&&v.I2,hint:'Una Y (AND) de dos entradas.'},
+ {id:'n3',t:'Dos manos y puerta cerrada',lvl:'1 · inicio',txt:'La máquina (Q1) solo arranca si están activadas a la vez la mano izquierda (I1), la derecha (I2) y la puerta cerrada (I3).',io:[sw('I1','Mano izquierda'),sw('I2','Mano derecha'),sw('I3','Puerta cerrada'),q('Q1','Máquina')],comb:v=>v.I1&&v.I2&&v.I3,hint:'Una Y con tres entradas (cámbialas a 3 en el panel del bloque).'},
+ {id:'n4',t:'Timbre con dos pulsadores',lvl:'1 · inicio',txt:'El timbre (Q1) suena si se pulsa el pulsador de la calle (I1) o el del piso (I2).',io:[sw('I1','Pulsador calle'),sw('I2','Pulsador piso'),q('Q1','Timbre')],comb:v=>v.I1||v.I2,hint:'Una O (OR) de dos entradas.'},
+ {id:'n5',t:'Pasillo con tres pulsadores',lvl:'1 · inicio',txt:'La luz (Q1) se enciende mientras se pulsa cualquiera de los tres pulsadores (I1, I2, I3).',io:[sw('I1','Pulsador 1'),sw('I2','Pulsador 2'),sw('I3','Pulsador 3'),q('Q1','Luz')],comb:v=>v.I1||v.I2||v.I3,hint:'Una O con tres entradas.'},
+ {id:'n6',t:'Piloto de puerta cerrada',lvl:'1 · inicio',txt:'El piloto verde (Q1) se enciende cuando la puerta está cerrada. El contacto (I1) vale 1 con la puerta ABIERTA.',io:[sw('I1','Puerta abierta'),q('Q1','Piloto verde')],comb:v=>!v.I1,hint:'Un NO (NOT).'},
+ {id:'n7',t:'La alarma',lvl:'2 · básico',txt:'La sirena (Q1) suena si la ventana está abierta (I1) y la alarma NO está desactivada (I2).',io:[sw('I1','Ventana abierta'),sw('I2','Alarma desactivada'),q('Q1','Sirena')],comb:v=>v.I1&&!v.I2,hint:'I2 pasa por un NO antes de entrar en la Y.'},
+ {id:'n8',t:'El ventilador y la ventana',lvl:'2 · básico',txt:'El ventilador (Q1) funciona si su interruptor (I1) está encendido, pero NO si la ventana está abierta (I2).',io:[sw('I1','Interruptor'),sw('I2','Ventana abierta'),q('Q1','Ventilador')],comb:v=>v.I1&&!v.I2,hint:'«pero no» = Y con un NO en la ventana.'},
+ {id:'n9',t:'Calefacción con manual',lvl:'2 · básico',txt:'La caldera (Q1) funciona si el termostato pide calor (I1) Y las ventanas están cerradas (I2), o siempre que se active el modo manual (I3).',io:[sw('I1','Termostato pide'),sw('I2','Ventanas cerradas'),sw('I3','Manual'),q('Q1','Caldera')],comb:v=>(v.I1&&v.I2)||v.I3,hint:'Una Y con I1 e I2; su salida y I3 a una O.'},
+ {id:'n10',t:'Fuera de casa',lvl:'2 · básico',txt:'La luz (Q1) se enciende con cualquiera de dos pulsadores (I1, I2), salvo si el interruptor «fuera de casa» (I3) está activado.',io:[sw('I1','Pulsador 1'),sw('I2','Pulsador 2'),sw('I3','Fuera de casa'),q('Q1','Luz')],comb:v=>(v.I1||v.I2)&&!v.I3,hint:'Primero una O, luego una Y con I3 negada.'},
+ {id:'n11',t:'Puerta con dos formas de abrir',lvl:'2 · básico',txt:'La cerradura (Q1) se abre desde dentro con pulsador (I1) Y desbloqueo (I2), o desde fuera con tarjeta (I3) Y código correcto (I4).',io:[sw('I1','Pulsador interior'),sw('I2','Desbloqueo'),sw('I3','Tarjeta'),sw('I4','Código correcto'),q('Q1','Cerradura')],comb:v=>(v.I1&&v.I2)||(v.I3&&v.I4),hint:'Dos Y unidas por una O.'},
+ {id:'n12',t:'Luz y piloto',lvl:'2 · básico',txt:'Dos pulsadores (I1, I2). La luz (Q1) se enciende con cualquiera. El piloto «los dos a la vez» (Q2) solo si se pulsan los dos.',io:[sw('I1','Pulsador 1'),sw('I2','Pulsador 2'),q('Q1','Luz'),q('Q2','Piloto')],comb:v=>({Q1:v.I1||v.I2,Q2:v.I1&&v.I2}),hint:'Las mismas entradas van a una O (Q1) y a una Y (Q2). Una salida puede ir a varios bloques.'},
+ {id:'n13',t:'La alarma completa',lvl:'2 · básico',txt:'La sirena (Q1) suena si se abre la ventana (I1) o la puerta (I2), y la alarma está conectada (I3), salvo que se haya tecleado el código correcto (I4).',io:[sw('I1','Ventana'),sw('I2','Puerta'),sw('I3','Alarma conectada'),sw('I4','Código correcto'),q('Q1','Sirena')],comb:v=>(v.I1||v.I2)&&v.I3&&!v.I4,hint:'O (ventana, puerta) → Y de 3 entradas con I3 y NO I4.'},
+ {id:'n14',t:'Persiana al anochecer',lvl:'3 · analógico',txt:'La persiana baja (Q1) cuando la luz de la calle (AI1) es menor de 250 lux.',io:[an('AI1','Sensor de luz','lux',1000),q('Q1','Bajar persiana')],seq:{ev:[[0,{AI1:800}],[2,{AI1:300}],[4,{AI1:200}],[6,{AI1:600}]],ck:[[1,{Q1:0}],[3,{Q1:0}],[5,{Q1:1}],[7,{Q1:0}]]},hint:'Entrada analógica → Umbral «menor que 250» → Q1.'},
+ {id:'n15',t:'El toldo y el viento',lvl:'3 · analógico',txt:'El toldo se recoge (Q1) si el viento (AI1) supera 40 km/h o si se pulsa recoger a mano (I1).',io:[an('AI1','Anemómetro','km/h',100),sw('I1','Recoger manual'),q('Q1','Recoger toldo')],seq:{ev:[[0,{AI1:10}],[2,{AI1:55}],[4,{AI1:20}],[6,{I1:1}],[8,{I1:0}]],ck:[[1,{Q1:0}],[3,{Q1:1}],[5,{Q1:0}],[7,{Q1:1}],[9,{Q1:0}]]},hint:'Umbral «mayor que 40»; su salida y I1 a una O.'},
+ {id:'n16',t:'Calefacción por temperatura',lvl:'3 · analógico',txt:'La caldera (Q1) funciona si la temperatura (AI1) es menor de 19 °C y la ventana NO está abierta (I1).',io:[an('AI1','Sonda temperatura','°C',40),sw('I1','Ventana abierta'),q('Q1','Caldera')],seq:{ev:[[0,{AI1:22}],[2,{AI1:16}],[4,{I1:1}],[6,{I1:0}],[8,{AI1:21}]],ck:[[1,{Q1:0}],[3,{Q1:1}],[5,{Q1:0}],[7,{Q1:1}],[9,{Q1:0}]]},hint:'Umbral «menor que 19» y NO ventana → Y.'},
+ {id:'n17',t:'La escalera',lvl:'4 · tiempos',txt:'La luz de la escalera (Q1) se enciende al pulsar I1 y se apaga sola 10 segundos después de soltarlo.',io:[pu('I1','Pulsador escalera'),q('Q1','Luz escalera')],seq:{ev:[[1,{I1:1}],[1.5,{I1:0}]],ck:[[1.3,{Q1:1}],[6,{Q1:1}],[11.2,{Q1:1}],[12.2,{Q1:0}]]},hint:'Un retardo a la desconexión (TOF) con T = 10 s.'},
+ {id:'n18',t:'Tiempo para salir de casa',lvl:'4 · tiempos',txt:'Al conectar la alarma (I1), la alarma queda armada (Q1) 5 segundos después, para dar tiempo a salir. Al desconectarla, se desarma enseguida.',io:[sw('I1','Conectar alarma'),q('Q1','Alarma armada')],seq:{ev:[[1,{I1:1}],[10,{I1:0}]],ck:[[3,{Q1:0}],[5.8,{Q1:0}],[6.3,{Q1:1}],[9.5,{Q1:1}],[10.2,{Q1:0}]]},hint:'Un retardo a la conexión (TON) con T = 5 s.'},
+ {id:'n19',t:'Todo apagado: mantener 3 s',lvl:'4 · tiempos',txt:'El aviso «todo apagado» (Q1) solo se activa si se mantiene pulsado I1 al menos 3 segundos. Un toque corto no hace nada.',io:[pu('I1','Pulsador general'),q('Q1','Todo apagado')],seq:{ev:[[1,{I1:1}],[2,{I1:0}],[4,{I1:1}],[9,{I1:0}]],ck:[[2.5,{Q1:0}],[6.5,{Q1:0}],[7.3,{Q1:1}],[8.8,{Q1:1}],[9.3,{Q1:0}]]},hint:'TON con T = 3 s.'},
+ {id:'n20',t:'Escalera con dos pulsadores',lvl:'4 · tiempos',txt:'La luz de la escalera (Q1) se enciende con el pulsador de abajo (I1) o el de arriba (I2) y se apaga sola 8 s después de la última pulsación.',io:[pu('I1','Pulsador abajo'),pu('I2','Pulsador arriba'),q('Q1','Luz escalera')],seq:{ev:[[1,{I1:1}],[1.4,{I1:0}],[6,{I2:1}],[6.4,{I2:0}]],ck:[[2,{Q1:1}],[9,{Q1:1}],[14,{Q1:1}],[14.8,{Q1:0}]]},hint:'O de dos entradas → TOF de 8 s. La segunda pulsación reinicia el tiempo.'},
+ {id:'n21',t:'El extractor del baño',lvl:'4 · tiempos',txt:'El extractor (Q1) arranca cuando la luz (I1) lleva 6 s encendida y sigue 10 s después de apagarla. (En la vida real serían minutos.)',io:[sw('I1','Luz del baño'),q('Q1','Extractor')],seq:{ev:[[1,{I1:1}],[4,{I1:0}],[20,{I1:1}],[30,{I1:0}]],ck:[[3.5,{Q1:0}],[8,{Q1:0}],[25.5,{Q1:0}],[26.6,{Q1:1}],[39.5,{Q1:1}],[40.6,{Q1:0}]]},hint:'Primero TON (6 s) y su salida a un TOF (10 s).'},
+ {id:'n22',t:'Luz con telerruptor',lvl:'5 · memoria',txt:'Cada pulsación de I1 cambia la luz (Q1): una enciende, la siguiente apaga.',io:[pu('I1','Pulsador'),q('Q1','Luz')],seq:{ev:[[1,{I1:1}],[1.3,{I1:0}],[3,{I1:1}],[3.3,{I1:0}],[5,{I1:1}],[8,{I1:0}]],ck:[[2,{Q1:1}],[4,{Q1:0}],[6,{Q1:1}],[9,{Q1:1}]]},hint:'Un relé de impulsos (telerruptor).'},
+ {id:'n23',t:'Dormitorio desde tres puntos',lvl:'5 · memoria',txt:'La luz (Q1) se enciende y se apaga con cada pulsación de cualquiera de los tres pulsadores (I1, I2, I3).',io:[pu('I1','Puerta'),pu('I2','Cama izquierda'),pu('I3','Cama derecha'),q('Q1','Luz')],seq:{ev:[[1,{I1:1}],[1.3,{I1:0}],[3,{I2:1}],[3.3,{I2:0}],[5,{I3:1}],[5.3,{I3:0}],[7,{I1:1}],[10,{I1:0}]],ck:[[2,{Q1:1}],[4,{Q1:0}],[6,{Q1:1}],[8,{Q1:0}],[9.8,{Q1:0}],[11,{Q1:0}]]},hint:'O de tres entradas → relé de impulsos.'},
+ {id:'n24',t:'Bomba con marcha y paro',lvl:'5 · memoria',txt:'La bomba (Q1) arranca con el pulsador de marcha (I1) y sigue funcionando al soltarlo, hasta que se pulsa paro (I2). Si se pulsan los dos, manda el paro.',io:[pu('I1','Marcha'),pu('I2','Paro'),q('Q1','Bomba')],seq:{ev:[[1,{I1:1}],[1.3,{I1:0}],[4,{I2:1}],[4.3,{I2:0}],[6,{I1:1,I2:1}],[7,{I1:0,I2:0}]],ck:[[2,{Q1:1}],[3.5,{Q1:1}],[5,{Q1:0}],[6.5,{Q1:0}],[8,{Q1:0}]]},hint:'Memoria RS: S = marcha, R = paro.'},
+ {id:'n25',t:'Inundación con rearme',lvl:'5 · memoria',txt:'Si el sensor de agua (I1) detecta, se cierra la electroválvula (Q1) y suena la sirena (Q2). Siguen activadas aunque el agua se seque, hasta pulsar rearme (I2).',io:[sw('I1','Sensor de agua'),pu('I2','Rearme'),q('Q1','Cierra válvula'),q('Q2','Sirena')],seq:{ev:[[1,{I1:1}],[3,{I1:0}],[5,{I2:1}],[5.3,{I2:0}]],ck:[[2,{Q1:1,Q2:1}],[4,{Q1:1,Q2:1}],[6,{Q1:0,Q2:0}]]},hint:'Memoria RS: S = sensor, R = rearme; su salida a Q1 y Q2.'},
+ {id:'n26',t:'Marcha-paro con piloto',lvl:'6 · completo',txt:'El motor (Q1) arranca con marcha (I1) y se para con paro (I2). Un piloto rojo «parado» (Q2) está encendido siempre que el motor NO funciona.',io:[pu('I1','Marcha'),pu('I2','Paro'),q('Q1','Motor'),q('Q2','Piloto parado')],seq:{ev:[[2,{I1:1}],[2.3,{I1:0}],[5,{I2:1}],[5.3,{I2:0}]],ck:[[1,{Q1:0,Q2:1}],[3,{Q1:1,Q2:0}],[6,{Q1:0,Q2:1}]]},hint:'Memoria RS → Q1; la salida de la memoria también pasa por un NO → Q2.'},
+ {id:'n27',t:'El riego',lvl:'6 · completo',txt:'La válvula de riego (Q1) se abre si es de noche (luz por debajo de 50 lux, AI1) y NO llueve (I1). Además, el pulsador manual (I2) la abre mientras se mantiene, a cualquier hora.',io:[an('AI1','Sensor de luz','lux',1000),sw('I1','Lluvia'),pu('I2','Manual'),q('Q1','Válvula riego')],seq:{ev:[[0,{AI1:600}],[2,{AI1:20}],[4,{I1:1}],[6,{AI1:600,I1:0}],[8,{I2:1}],[9,{I2:0}]],ck:[[1,{Q1:0}],[3,{Q1:1}],[5,{Q1:0}],[7,{Q1:0}],[8.5,{Q1:1}]]},hint:'Umbral < 50 y NO lluvia → Y; la Y y el manual → O.'},
+ {id:'n28',t:'La luz del garaje',lvl:'6 · completo',txt:'La luz del garaje (Q1) se enciende si hay alguien (I1) y es de noche (AI1 por debajo de 50 lux), y se apaga 10 s después de que no haya nadie.',io:[sw('I1','Detector'),an('AI1','Sensor de luz','lux',1000),q('Q1','Luz garaje')],seq:{ev:[[0,{AI1:600}],[1,{I1:1}],[3,{I1:0}],[5,{AI1:20}],[6,{I1:1}],[8,{I1:0}]],ck:[[2,{Q1:0}],[7,{Q1:1}],[17.5,{Q1:1}],[18.6,{Q1:0}]]},hint:'Y entre el detector y un umbral < 50; después un TOF de 10 s.'},
+ {id:'n29',t:'Alarma con confirmación y rearme',lvl:'6 · completo',txt:'Con la alarma conectada (I2), si el detector (I1) detecta durante 3 s seguidos, la sirena (Q1) suena y sigue sonando hasta pulsar rearme (I3). Una detección corta no la dispara.',io:[sw('I1','Detector'),sw('I2','Alarma conectada'),pu('I3','Rearme'),q('Q1','Sirena')],seq:{ev:[[0,{I2:1}],[1,{I1:1}],[2,{I1:0}],[4,{I1:1}],[8,{I1:0}],[12,{I3:1}],[12.3,{I3:0}]],ck:[[3,{Q1:0}],[6.5,{Q1:0}],[7.3,{Q1:1}],[11,{Q1:1}],[13,{Q1:0}]]},hint:'Y (detector, conectada) → TON 3 s → S de una memoria RS; rearme a R.'},
+ {id:'n30',t:'La luz del jardín',lvl:'6 · completo',txt:'La luz del jardín (Q1) se enciende si es de noche (AI1 menos de 30 lux) y hay presencia (I1), y se apaga 8 s después de que no haya nadie. Un interruptor de fiesta (I2) la enciende siempre.',io:[sw('I1','Presencia'),an('AI1','Sensor de luz','lux',1000),sw('I2','Fiesta'),q('Q1','Luz jardín')],seq:{ev:[[0,{AI1:500}],[1,{I1:1}],[2,{I1:0}],[3,{AI1:10}],[4,{I1:1}],[5,{I1:0}],[16,{I2:1}],[18,{I2:0}]],ck:[[1.5,{Q1:0}],[4.5,{Q1:1}],[12.5,{Q1:1}],[13.5,{Q1:0}],[17,{Q1:1}],[18.5,{Q1:0}]]},hint:'Umbral < 30 Y presencia → TOF 8 s → O con el interruptor de fiesta.'}];
+function loadReto(r){push();reto=r.id;M={blocks:[],links:[]};let ni=0,no=0;
+ r.io.forEach(d=>{const b=mk(d.type,d.type==='out'?820:20,d.type==='out'?60+no++*110:30+ni++*80,{...d,fixed:true});M.blocks.push(b);});
+ IN={};ST={};t=0;H={};lastRec=-1;sel=null;save();show('sim');refresh();}
+function test(r){const io={};r.io.forEach(d=>io[d.name]=d);const outs=r.io.filter(d=>d.type==='out').map(d=>d.name);
+ const qv=(val)=>{const o={};M.blocks.filter(b=>b.type==='out').forEach(b=>o[b.name]=val[b.id]?1:0);return o;};
+ if(r.comb){const ins=r.io.filter(d=>d.type==='in').map(d=>d.name);const st={},inp={};
+  for(let m=0;m<(1<<ins.length);m++){ins.forEach((n,i)=>inp[n]=(m>>(ins.length-1-i))&1);let val;for(let k=0;k<6;k++)val=evalNet(M,st,inp,.05);const r0=r.comb(inp),exp=typeof r0==='object'?r0:{[outs[0]]:r0},o=qv(val);
+   for(const qn of outs){const e=exp[qn]?1:0;if(o[qn]!==e)return `Con ${ins.map(n=>n+' = '+inp[n]).join(', ')}, ${qn} debería valer ${e} y tu circuito da ${o[qn]}.`;}}
+  return null;}
+ const st={},inp={};r.io.forEach(d=>{if(d.type==='in')inp[d.name]=0;if(d.type==='ain')inp[d.name]=0;});
+ const ev=[...r.seq.ev],ck=[...r.seq.ck],end=Math.max(...ck.map(c=>c[0]))+.1;let tt=0,val;
+ while(tt<=end){while(ev.length&&ev[0][0]<=tt+1e-9)Object.assign(inp,ev.shift()[1]);val=evalNet(M,st,inp,.05);tt+=.05;
+  while(ck.length&&ck[0][0]<=tt+1e-9){const[ct,e]=ck.shift(),o=qv(val);for(const k in e)if(o[k]!==e[k])return `A los ${f1(ct)} s, ${k} debería estar ${e[k]?'activada (1)':'desactivada (0)'} y está ${o[k]?'activada':'desactivada'}.`;}}
+ return null;}
+function renderObj(){const box=$('#obj');const r=RETOS.find(x=>x.id===reto);if(!r){box.style.display='none';return;}
+ box.style.display='block';box.innerHTML=`<h3>Reto: ${esc(r.t)}<span class="tag">${r.lvl}</span></h3><p style="margin:6px 0">${esc(r.txt)}</p><div class="row"><button id="chk" style="background:var(--blue);color:#fff;border-color:var(--blue)">Comprobar</button><button id="hint">Pista</button><button id="out">Salir del reto</button></div><div id="rfb"></div>`;
+ $('#chk').onclick=()=>{const err=test(r);$('#rfb').innerHTML=err?`<div class="fb ko">Todavía no. ${esc(err)}</div>`:`<div class="fb ok"><b>¡Reto superado!</b> Mira abajo cómo se haría en LOGO! Soft Comfort.</div>`;if(!err){done[r.id]=true;save();}};
+ $('#hint').onclick=()=>{$('#rfb').innerHTML=`<div class="fb" style="background:var(--card)">Pista: ${esc(r.hint)}</div>`;};
+ $('#out').onclick=()=>{reto=null;M.blocks.forEach(b=>delete b.fixed);save();refresh();};}
+function renderRetos(){$('#v-retos').innerHTML=`<p>Antes de cada reto, haz el esquema en papel con el método de los cuatro pasos: entradas, condición, tiempo o memoria, y salidas. Después cárgalo, móntalo y pulsa <b>Comprobar</b>: el simulador lo prueba solo con todas las combinaciones o con una secuencia de tiempos.</p>`+
+ RETOS.map((r,i)=>(i===0||RETOS[i-1].lvl!==r.lvl?`<h2 style="font-size:20px;margin:18px 0 8px">Nivel ${esc(r.lvl)}</h2>`:'')+`<div class="reto${done[r.id]?' done':''}"><h3>${i+1}. ${esc(r.t)}<span class="tag">${r.lvl}</span>${done[r.id]?'<span class="tag" style="background:var(--grn);color:#fff">superado</span>':''}</h3><p style="margin:6px 0">${esc(r.txt)}</p><button data-r="${r.id}">Cargar en el simulador</button></div>`).join('');}
+$('#v-retos').addEventListener('click',e=>{const id=e.target.dataset.r;if(id)loadReto(RETOS.find(r=>r.id===id));});
+// ---------- aprende ----------
+const LEARN=[['&','Y · AND','La salida es 1 solo si TODAS las entradas son 1. Es como contactos en serie.','En LOGO!: AND (GF)'],['≥1','O · OR','La salida es 1 si ALGUNA entrada es 1. Es como contactos en paralelo.','En LOGO!: OR (GF)'],['1○','NO · NOT','La salida es lo contrario de la entrada. Es como un contacto cerrado.','En LOGO!: NOT (GF)'],['TON','Retardo a la conexión','Con la entrada activada, espera T y luego enciende. Si la entrada dura menos que T, no enciende.','Extractor, alarma con tiempo de salida'],['TOF','Retardo a la desconexión','Enciende enseguida; al quitar la entrada, sigue T y apaga.','Luz de escalera, luz con detector'],['RI','Relé de impulsos','Cada impulso cambia el estado: enciende, apaga, enciende…','Telerruptor: luz desde varios pulsadores'],['RS','Memoria','S activa y se queda; R desactiva. Si llegan las dos, manda R.','Marcha-paro, alarma con rearme'],['<>','Umbral analógico','Convierte un valor (luz, temperatura) en 0 o 1 comparándolo con un umbral.','Persiana al anochecer, calefacción a 19 °C']];
+$('#v-aprende').innerHTML=`<div class="cards">${LEARN.map(([s,n,d,e])=>`<div class="card"><div class="sym">${s}</div><h3>${n}</h3><p style="margin:4px 0">${d}</p><p class="small">${e}</p></div>`).join('')}</div>
+<div class="card" style="margin-top:12px"><h3>Método: de la frase a los bloques</h3><p class="small" style="margin:0">Lee la frase del problema y sigue estos cuatro pasos, en orden:</p><ol class="meth">
+<li><b>Entradas.</b> Subraya lo que da información: pulsadores, interruptores, sensores. Ponles nombre: I1, I2… (y AI1 si es analógica).</li>
+<li><b>Condición.</b> Busca las palabras clave:<ul><li>«y», «a la vez» → <b>Y (AND)</b></li><li>«o», «cualquiera» → <b>O (OR)</b></li><li>«no», «salvo», «pero no» → <b>NO (NOT)</b></li><li>«baja de», «supera», «más de» → <b>Umbral</b></li></ul></li>
+<li><b>Tiempo o memoria.</b><ul><li>«espera», «lleva… encendido» → <b>TON</b></li><li>«se apaga sola», «sigue… después» → <b>TOF</b></li><li>«cada pulsación enciende o apaga» → <b>Telerruptor (RI)</b></li><li>«hasta que se pulse paro / rearme» → <b>Memoria (RS)</b></li></ul></li>
+<li><b>Salidas.</b> Lo que recibe la orden: luces, motores, sirenas, válvulas. Ponles nombre: Q1, Q2…</li></ol></div>`;
+// ---------- equipos ----------
+const EQ=[['Entradas: dan información',[
+ ['Pulsador','Un mecanismo que solo cierra su contacto mientras lo mantienes apretado.','Al soltarlo, un muelle lo devuelve a reposo. Da un 1 corto (un impulso).','Entrada digital tipo «pulsador». Se usa con telerruptor, memoria o TOF.'],
+ ['Interruptor','Un mecanismo que se queda en la posición en la que lo dejas.','Encendido = contacto cerrado (1). Apagado = abierto (0).','Entrada digital tipo «interruptor».'],
+ ['Detector de presencia (PIR)','Sensor que detecta el calor del cuerpo de las personas en movimiento.','Cierra su contacto mientras detecta a alguien. Suele tener su propio tiempo y regulación de luz.','Entrada digital. Con un TOF, la luz sigue encendida un rato.'],
+ ['Contacto magnético','Un imán en la hoja de la puerta o ventana y un contacto en el marco.','Al separarse el imán, el contacto cambia: detecta «abierto» o «cerrado».','Entrada digital para alarmas y pilotos.'],
+ ['Sensor de lluvia','Placa que detecta gotas de agua sobre su superficie.','Al mojarse, cambia su contacto: llueve (1) o no llueve (0).','Entrada digital. Típico en riego y toldos.'],
+ ['Sonda de inundación','Dos electrodos en el suelo de cocina o baño.','Si el agua los une, el detector da la señal de «agua».','Entrada digital. Va con memoria RS y rearme.'],
+ ['Sensor de luz (luxómetro)','Mide la luz ambiente en lux.','Da una tensión proporcional a la luz (por ejemplo, de 0 a 10 V).','Entrada analógica (AI) + bloque Umbral.'],
+ ['Sonda de temperatura','Mide la temperatura de una sala o del exterior.','Da un valor continuo (por ejemplo, 0–10 V para 0–50 °C).','Entrada analógica + Umbral (calefacción, refrigeración).'],
+ ['Anemómetro','Molinete que mide la velocidad del viento.','Gira más rápido con más viento y da un valor proporcional.','Entrada analógica + Umbral para recoger el toldo.']]],
+['Salidas: reciben órdenes (actuadores)',[
+ ['Punto de luz','Lámpara o luminaria de la instalación.','Se enciende cuando el controlador cierra el contacto de su salida.','Salida Q.'],
+ ['Motor de persiana o toldo','Motor con dos sentidos de giro (subir y bajar).','Necesita dos salidas, una por sentido, que nunca deben activarse a la vez.','Dos salidas Q y enclavamiento entre ellas.'],
+ ['Electroválvula','Válvula que abre o cierra el paso de agua o gas con una bobina.','Con tensión en la bobina cambia de posición (abierta o cerrada, según el modelo).','Salida Q: riego, corte general de agua.'],
+ ['Sirena','Avisador acústico y a veces luminoso.','Suena mientras recibe tensión.','Salida Q en alarmas.'],
+ ['Extractor o ventilador','Motor pequeño que renueva el aire.','Funciona mientras recibe tensión.','Salida Q, normalmente con TON y TOF.'],
+ ['Bomba','Motor que mueve agua (piscina, depósito, achique).','Si la potencia es alta, el controlador no la mueve directamente: lo hace a través de un contactor.','Salida Q → contactor → bomba.']]],
+['Aparamenta y control',[
+ ['Relé','Interruptor accionado por una bobina.','Con corriente en la bobina, sus contactos NA se cierran y los NC se abren.','En bloques: la unión entre bloques. Las salidas del LOGO! son relés.'],
+ ['Contactor','Relé grande para cargas de potencia.','Igual que el relé, con contactos capaces de mover motores y bombas.','Se activa desde una salida Q.'],
+ ['Temporizador','Relé que cambia sus contactos con retraso.','A la conexión (espera al activarse) o a la desconexión (espera al desactivarse).','Bloques TON y TOF.'],
+ ['Telerruptor','Relé que cambia de estado con cada impulso en su bobina.','Un impulso cierra el contacto; el siguiente lo abre. Se acciona con pulsadores en paralelo.','Bloque RI (relé de impulsos).'],
+ ['Marcha-paro con autoenclavamiento','Circuito con pulsador de marcha, pulsador de paro y un contacto del propio contactor.','El contacto del contactor «recuerda» la marcha hasta que el paro corta.','Bloque memoria RS.'],
+ ['Controlador (LOGO!)','Pequeño autómata programable para vivienda y pequeñas instalaciones.','Lee las entradas, ejecuta el programa de bloques y activa las salidas, muchas veces por segundo.','Es lo que imita este simulador.']]]];
+$('#v-equipos').innerHTML=`<p>Los elementos reales que aparecen en los ejercicios: qué son, cómo funcionan y cómo se representan en el simulador.</p>`+EQ.map(([g,items])=>`<div class="eqg"><h2>${g}</h2><div class="cards">${items.map(([n,q,c,s])=>`<div class="card eq"><h3>${n}</h3><dl><dt>Qué es</dt><dd>${q}</dd><dt>Cómo funciona</dt><dd>${c}</dd><dt>En el simulador</dt><dd>${s}</dd></dl></div>`).join('')}</div></div>`).join('');
+// ---------- navegación ----------
+function show(k){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));if(k==='retos')renderRetos();try{history.replaceState(null,'','#'+k)}catch(e){}}
+$('#tabs').addEventListener('click',e=>{if(e.target.dataset.t)show(e.target.dataset.t);});
+load();
+if(!M.blocks.length){const a=mk('in',20,40,{name:'I1',label:'Pulsador 1',kind:'switch'});M.blocks.push(a);const b=mk('in',20,120,{name:'I2',label:'Pulsador 2',kind:'switch'});M.blocks.push(b);const c=mk('and',360,70);M.blocks.push(c);const d=mk('out',820,80,{name:'Q1',label:'Luz'});M.blocks.push(d);M.links=[{from:a.id,to:c.id,port:0},{from:b.id,to:c.id,port:1},{from:c.id,to:d.id,port:0}];}
+refresh();const h0=(location.hash||'').slice(1);show(['aprende','sim','retos','equipos'].includes(h0)?h0:'sim');
+window.__T={M:()=>M,RETOS,test,loadReto,mk,setM:m=>{M=m;refresh();}};
+}
+</script></body></html>

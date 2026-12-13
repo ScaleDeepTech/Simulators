@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller virtual IMS</title>
+<meta name="claude:search" content="Simulador educativo para diseñar instalaciones de megafonía: el alumno elige escenario, amplificador y altavoces, los conecta en serie, paralelo o en línea de 100 V y ve al momento la impedancia, la potencia, el nivel en el público y las pérdidas del cable, con un esquema unifilar que se dibuja solo. Incluye teoría breve, retos con el modo calcula tú primero y una hoja para llevar al taller. Parecido a un entrenador o laboratorio virtual de sonido.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#5b6168,#9fb3a8);--line:light-dark(#e3e6e4,#1d3328);--card:light-dark(#f6f8f7,#0d1f16);--acc:#00a862;--mist:light-dark(#eafaf2,#0f2a1d);--red:#d62828;--amb:#d98e04;--grn:#00a862}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;line-height:1.1;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 14px;min-height:44px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;min-height:44px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header.top{background:var(--acc);color:#fff}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:22px;padding-bottom:14px}
+header.top h1{font-size:clamp(30px,4.5vw,48px)}
+header.top p{margin:4px 0 0;opacity:.92;max-width:60ch}
+nav.mods{display:flex;gap:6px;overflow-x:auto;padding:0 18px;max-width:1240px;margin:0 auto}
+nav.mods button{flex:none;background:transparent;color:#fff;border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap;opacity:.8}
+nav.mods button.on{opacity:1;border-bottom-color:#fff;font-weight:700}
+nav.mods button[disabled]{cursor:default;opacity:.55}
+</style>
+<header class="top"><div class="wrap"><div><h1>Taller virtual IMS</h1><p>Diseña instalaciones de megafonía, comprueba tus cálculos y llévate la hoja al taller.</p></div>
+<label style="display:flex;gap:8px;align-items:center;color:#fff">Alumno <input id="alumno" placeholder="Tu nombre" style="color:var(--ink);width:180px"></label></div>
+<nav class="mods" id="mods"></nav></header>
+
+<style>
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}
+.sub button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.grid>div:last-child{order:-1}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h3{font-size:18px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row label{font-size:14px;color:var(--mute)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1}
+.seg button.on{background:var(--acc);color:#fff}
+.branch{border:1px dashed var(--line);border-radius:10px;padding:8px;margin:8px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--mist);border-radius:999px;padding:4px 4px 4px 10px;margin:3px;font-size:14px}
+.chip button{min-height:28px;padding:0 8px;border:0;background:transparent}
+.small{font-size:14px;color:var(--mute)}
+.mini{min-height:36px;padding:5px 10px;font-size:14px}
+</style>
+<main class="wrap" id="app">
+<div class="sub" id="sub"></div>
+
+<section class="view" id="v-aprende"></section>
+
+<section class="view on" id="v-simula">
+<div class="grid">
+<div>
+<div class="panel"><h3>1 · Escenario</h3>
+<div class="row"><select id="scen" aria-label="Escenario"></select></div>
+<p class="small" id="scenTip"></p>
+<h3 style="margin-top:12px">2 · Tipo de instalación</h3>
+<div class="seg" id="modeSeg"><button data-m="lowz">Baja impedancia</button><button data-m="v100">Línea de 100 V</button></div>
+<h3 style="margin-top:12px">3 · Amplificador</h3>
+<div class="row"><select id="amp" aria-label="Amplificador" style="flex:1"></select></div>
+</div>
+<div class="panel" style="margin-top:12px" id="build"></div>
+<div class="row" style="margin-top:10px"><button id="undo">Deshacer</button><button id="reset">Empezar de cero</button></div>
+</div>
+<div>
+<div class="panel" id="objective" style="display:none;border-color:var(--acc);background:var(--mist)"></div>
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border-radius:12px;padding:12px;border:1px solid var(--line);background:var(--bg)}
+.kpi b{display:block;font-family:'Space Grotesk',Inter,sans-serif;font-size:28px;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.g{border-left:6px solid var(--grn)}.kpi.a{border-left:6px solid var(--amb)}.kpi.r{border-left:6px solid var(--red)}
+.bar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--grn)}
+.msgs{list-style:none;padding:0;margin:0}
+.msgs li{padding:8px 10px;border-radius:8px;margin:5px 0;font-size:15px}
+.msgs .r{background:color-mix(in srgb,var(--red) 14%,transparent)}.msgs .a{background:color-mix(in srgb,var(--amb) 16%,transparent)}.msgs .g{background:color-mix(in srgb,var(--grn) 14%,transparent)}
+.svgbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto;padding:6px}
+.zt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.zt th,.zt td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+</style>
+<div class="kpis" id="kpis"></div>
+<div class="svgbox"><svg id="esq" role="img" aria-label="Esquema unifilar de la instalación"></svg></div>
+<div class="panel" style="margin-top:12px"><h3>Qué está pasando</h3><ul class="msgs" id="msgs"></ul><div id="ztable"></div></div>
+</div></div>
+</section>
+
+<section class="view" id="v-retos"></section>
+<section class="view" id="v-taller"></section>
+<section class="view" id="v-catalogo"></section>
+<p class="small" style="margin:28px 0">Catálogo genérico con precios orientativos, solo para practicar. Tu progreso se guarda en este navegador.</p>
+</main>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{font-size:20px;margin-bottom:6px}.card p{margin:6px 0}
+.rule{background:var(--mist);border-radius:8px;padding:8px 10px;font-weight:600}
+.reto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.reto.done{border-color:var(--acc)}
+.reto h3{font-size:20px}.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:var(--mist);margin-left:6px}
+.fb{margin-top:8px;padding:8px 10px;border-radius:8px}
+.sheet{background:#fff;color:#111;border:1px solid var(--line);border-radius:14px;padding:22px}
+.sheet h2{font-size:28px}.sheet table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+.sheet th,.sheet td{border-bottom:1px solid #ddd;padding:6px;text-align:left}.sheet td.n{text-align:right}
+.sheet ul{padding-left:20px}
+.soon{opacity:.75}
+.msgs .key{display:block;font-weight:800;letter-spacing:.02em;font-size:13px;margin-bottom:2px}
+.msgs .r .key{color:var(--red)}.msgs .a .key{color:light-dark(#9a6200,#f0b23c)}
+.msgs .i{background:light-dark(#eef3fb,#13223a);border-left:4px solid #3d6fb6}
+.cat{padding-top:18px}.cat h2{font-size:24px;margin:22px 0 4px}.cat .lead{color:var(--mute);margin:0 0 10px;max-width:80ch}
+.eq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.eq h3{font-size:18px}.eq .ty{font-size:13px;color:var(--mute)}
+.eq dl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2px 10px;margin:4px 0;font-size:14px}.eq dt{color:var(--mute)}.eq dd{margin:0;font-weight:600}
+.eq .use{font-size:14px;background:var(--mist);border-radius:8px;padding:6px 8px}
+.gl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.gl p{margin:5px 0;font-size:15px}
+.sym{background:#fff;border-radius:8px;border:1px solid var(--line);width:100%;max-width:160px;height:56px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>(Math.round(x*10)/10).toLocaleString('es-ES'), f0=x=>Math.round(x).toLocaleString('es-ES'), eur=x=>x.toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const lg=x=>Math.log10(x);
+// ---------- catálogo ----------
+const AMPS={lowz:[{id:'B40',n:'Amplificador B-40',p8:40,min:4,eur:150},{id:'B120',n:'Amplificador B-120',p8:120,min:4,eur:290},{id:'B250',n:'Amplificador B-250',p8:250,min:8,eur:420}],
+ v100:[{id:'L60',n:'Amplificador de línea L-60',p:60,eur:260},{id:'L120',n:'Amplificador de línea L-120',p:120,eur:380},{id:'L240',n:'Amplificador de línea L-240',p:240,eur:560},{id:'L480',n:'Amplificador de línea L-480',p:480,eur:890}]};
+const SPK={lowz:[{id:'C8',n:'Caja acústica 8 Ω',z:8,w:60,s:90,eur:120},{id:'C4',n:'Caja acústica 4 Ω',z:4,w:100,s:92,eur:180},{id:'T8',n:'Altavoz de techo 8 Ω',z:8,w:20,s:88,eur:35},{id:'K16',n:'Columna 16 Ω',z:16,w:150,s:91,eur:140}],
+ v100:[{id:'T100',n:'Altavoz de techo 100 V',taps:[6,3,1.5],s:89,eur:32},{id:'P100',n:'Altavoz de pared 100 V',taps:[10,5,2.5],s:90,eur:55},{id:'K100',n:'Columna 100 V',taps:[20,10,5],s:92,eur:120},{id:'B100',n:'Bocina exterior 100 V',taps:[30,15,7.5],s:103,eur:95}]};
+const CAB=[{s:1.5,eur:0.9},{s:2.5,eur:1.4},{s:4,eur:2.1}];
+const FIX=[{n:'Mesa de mezclas de 4 canales',eur:110},{n:'Micrófono dinámico cardioide con cable XLR',eur:60}];
+const amp=id=>[...AMPS.lowz,...AMPS.v100].find(a=>a.id===id), spk=id=>[...SPK.lowz,...SPK.v100].find(s=>s.id===id);
+// ---------- escenarios ----------
+const SC={
+ bar:{n:'Bar',mode:'lowz',tip:'Un local pequeño con mucho ruido de fondo y pocos altavoces cerca del amplificador.',zones:[{name:'Sala',ruido:70,d:4,m:15}]},
+ aula:{n:'Aula',mode:'lowz',tip:'Un aula para avisos y vídeos. Poco ruido de fondo.',zones:[{name:'Aula',ruido:50,d:5,m:20}]},
+ salon:{n:'Salón de actos',mode:'lowz',tip:'Sala grande: el público del fondo está lejos.',zones:[{name:'Sala',ruido:50,d:10,m:30}]},
+ colegio:{n:'Colegio por zonas',mode:'v100',tip:'Muchos altavoces, mucho cable y zonas con ruido muy distinto: típico de línea de 100 V.',zones:[{name:'Aulas',ruido:55,d:3,m:80},{name:'Pasillos',ruido:65,d:4,m:120},{name:'Patio',ruido:75,d:15,m:150}]},
+ libre:{n:'Libre',mode:'lowz',tip:'Pon tú los datos de la zona.',zones:[{name:'Zona',ruido:55,d:5,m:20}]}
+};
+const KEY='tallerIMS.v1';
+let S, done={}, hist=[], reto=null;
+function fresh(sc='bar'){const c=SC[sc];return{scen:sc,mode:c.mode,amp:c.mode==='lowz'?'B40':'L120',
+ lowz:{branches:[['C8'],['C8']],sec:1.5,zone:{...(c.mode==='lowz'?c.zones[0]:c.zones[1])}},
+ v100:{zones:(c.mode==='v100'?c.zones:[{...c.zones[0]}]).map(z=>({...z,sec:1.5,rows:[{id:'T100',tap:6,q:4}]}))}};}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S=d.S;done=d.done||{};$('#alumno').value=d.name||''}}catch(e){} if(!S)S=fresh();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,done,name:$('#alumno').value}))}catch(e){}}
+function push(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift();}
+// ---------- cálculo ----------
+const Rcab=(m,sec)=>2*m*0.0172/sec;
+function calc(){
+ const out={msgs:[],zones:[]};
+ if(S.mode==='lowz'){
+  const a=amp(S.amp), z=S.lowz.zone, br=S.lowz.branches.filter(b=>b.length);
+  const n=br.reduce((t,b)=>t+b.length,0);
+  out.n=n; out.amp=a;
+  if(!n){out.msgs.push(['r','Añade al menos un altavoz.','FALTAN ALTAVOCES']);return out;}
+  const Zb=br.map(b=>b.reduce((t,id)=>t+spk(id).z,0)); const Z=1/Zb.reduce((t,x)=>t+1/x,0);
+  out.topo=topo(br,Zb,Z); out.msgs.push(['i',out.topo]);
+  const Rc=Rcab(z.m,S.lowz.sec), V=Math.sqrt(a.p8*8), I=V/(Z+Rc), PL=I*I*Z, PC=I*I*Rc, loss=PC/(PL+PC)*100, VL=I*Z;
+  let worst=1e9, over=[];
+  br.forEach((b,i)=>{const Ib=VL/Zb[i]; b.forEach(id=>{const s=spk(id),Ps=Ib*Ib*s.z,L=s.s+10*lg(Ps)-20*lg(z.d); worst=Math.min(worst,L); if(Ps>s.w) over.push(`${s.n} recibe ${f1(Ps)} W y aguanta ${s.w} W`);});});
+  Object.assign(out,{Z,Zb,Rc,PL,PC,loss,spl:worst,Pmax:V*V/a.min});
+  out.zst=Z<a.min-1e-6?'r':(Z>2*a.min+1e-6?'a':'g');
+  if(out.zst==='r') out.msgs.push(['r',`La impedancia total (${f1(Z)} Ω) está por debajo del mínimo del amplificador (${a.min} Ω): pediría demasiada corriente y se calentaría o se averiaría.`,'IMPEDANCIA DEMASIADO BAJA: PELIGRA EL AMPLIFICADOR']);
+  else if(out.zst==='a') out.msgs.push(['a',`Impedancia total ${f1(Z)} Ω: segura, pero muy por encima del mínimo (${a.min} Ω). El amplificador da poca potencia. ¿Puedes poner ramas en paralelo?`,'IMPEDANCIA ALTA: SE DESPERDICIA EL AMPLIFICADOR']);
+  else out.msgs.push(['g',`Impedancia total ${f1(Z)} Ω: no baja del mínimo del amplificador (${a.min} Ω) y lo aprovecha bien.`]);
+  if(new Set(Zb.map(x=>x.toFixed(2))).size>1) out.msgs.push(['a','Las ramas no tienen la misma impedancia: la corriente no se reparte igual y unos altavoces sonarán más que otros.','RAMAS DESIGUALES: SUENAN DISTINTO']);
+  {const cnt={};over.forEach(t=>cnt[t]=(cnt[t]||0)+1);Object.entries(cnt).forEach(([t,c])=>out.msgs.push(['r','Altavoz sobrecargado: '+t+(c>1?` (le pasa a ${c} altavoces)`:'')+'. Usa un amplificador menor, pon altavoces en serie o reparte en más altavoces.','ALTAVOZ SOBRECARGADO: SE PUEDE QUEMAR']));}
+  out.sst=worst>=z.ruido+10?'g':(worst>=z.ruido+5?'a':'r');
+  out.msgs.push([out.sst,`Nivel en el público (el altavoz que menos da, a ${z.d} m): ${f1(worst)} dB. Ruido de fondo: ${z.ruido} dB. ${out.sst==='g'?'Se entiende bien (supera el ruido en 10 dB o más).':out.sst==='a'?'Justo: supera el ruido en menos de 10 dB.':'No se entiende: no supera el ruido lo suficiente.'}`,out.sst==='a'?'NIVEL JUSTO: POCO MARGEN SOBRE EL RUIDO':'NO SE OYE: EL RUIDO TAPA EL MENSAJE']);
+  out.cst=loss<5?'g':(loss<15?'a':'r');
+  out.msgs.push([out.cst,`El cable (${z.m} m de ${f1(S.lowz.sec)} mm², ${f1(Rc)} Ω ida y vuelta) se come el ${f1(loss)} % de la potencia.${loss>=15?' Con tanta distancia, piensa en una línea de 100 V o en cable más grueso.':''}`,out.cst==='a'?'CABLE PIERDE POTENCIA: REVISA SECCIÓN O METROS':'CABLE DEVORA LA POTENCIA']);
+  if(S.scen==='colegio') out.msgs.push(['a','Este edificio tiene tres zonas y mucho cable: en baja impedancia solo llegas a una zona (Pasillos). Prueba la línea de 100 V.','INSTALACIÓN EQUIVOCADA: USA LÍNEA DE 100 V']);
+  out.zones=[{name:z.name,spl:worst,ruido:z.ruido,loss,Rc}];
+ } else {
+  const a=amp(S.amp); out.amp=a; let tot=0;
+  S.v100.zones.forEach(z=>{const P=z.rows.reduce((t,r)=>t+r.tap*r.q,0); tot+=P; const Rc=Rcab(z.m,z.sec), I=P/100, PC=I*I*Rc;
+   let worst=null; z.rows.forEach(r=>{if(!r.q)return;const s=spk(r.id),L=s.s+10*lg(r.tap)-20*lg(z.d); worst=worst===null?L:Math.min(worst,L);});
+   out.zones.push({m:z.m,name:z.name,P,Z:P?10000/P:null,Rc,PC,loss:P?PC/P*100:0,spl:worst,ruido:z.ruido,n:z.rows.reduce((t,r)=>t+r.q,0)});});
+  out.tot=tot; out.need=tot*1.25; out.n=out.zones.reduce((t,z)=>t+z.n,0);
+  if(!out.n){out.msgs.push(['r','Añade altavoces a alguna zona.','FALTAN ALTAVOCES']);return out;}
+  out.ast=a.p>=out.need-1e-6?'g':(a.p>=tot?'a':'r');
+  out.msgs.push([out.ast,`Suma de tomas: ${f1(tot)} W. Con el 25 % de margen hacen falta ${f1(out.need)} W. Amplificador: ${a.p} W. ${out.ast==='g'?'Suficiente.':out.ast==='a'?'Llega, pero sin margen: irá al límite.':'No llega: elige uno más potente o baja tomas.'}`,out.ast==='a'?'AMPLIFICADOR SIN MARGEN':'AMPLIFICADOR INSUFICIENTE']);
+  const big=AMPS.v100.filter(x=>x.p>=out.need); if(out.ast==='g'&&big.length&&big[0].id!==a.id) out.msgs.push(['a',`Funciona, pero está sobredimensionado: con el ${big[0].n} (${big[0].p} W) también cumplirías y sería más barato.`,'AMPLIFICADOR SOBREDIMENSIONADO']);
+  out.zones.forEach(z=>{ if(!z.n){out.msgs.push(['a',`Zona ${z.name}: sin altavoces.`,'ZONA SIN ALTAVOCES']);return;}
+   const st=z.spl>=z.ruido+10?'g':(z.spl>=z.ruido+5?'a':'r'); z.st=st;
+   out.msgs.push([st,`Zona ${z.name}: ${f1(z.spl)} dB a ${S.v100.zones.find(q=>q.name===z.name).d} m con ruido de ${z.ruido} dB. ${st==='g'?'Se entiende.':st==='a'?'Justo.':'No se entiende: sube la toma, acerca altavoces o usa otro modelo más sensible.'}`,st==='a'?'NIVEL JUSTO: POCO MARGEN SOBRE EL RUIDO':'NO SE OYE: EL RUIDO TAPA EL MENSAJE']);
+   if(z.loss>=3) out.msgs.push([z.loss>=10?'r':'a',`Zona ${z.name}: el cable (${z.m} m) pierde el ${f1(z.loss)} % de la potencia de las tomas.${z.loss>=10?' Reparte la zona en dos líneas o usa cable más grueso.':''}`,z.loss>=10?'CABLE DEVORA LA POTENCIA':'CABLE PIERDE POTENCIA']);});
+  out.msgs.push(['g','Todos los altavoces van en PARALELO colgados de la línea: si uno falla, los demás siguen sonando.']);
+ }
+ return out;
+}
+function topo(br,Zb,Z){
+ const sum=b=>b.map(id=>f1(spk(id).z)).join(' + ');
+ const inv=Zb.map(x=>'1/'+f1(x)).join(' + ');
+ const eq=new Set(Zb.map(x=>x.toFixed(3))).size===1;
+ if(br.length===1&&br[0].length===1) return `CONEXIÓN SIMPLE: un solo altavoz. Z = ${f1(Z)} Ω.`;
+ if(br.length===1) return `CONEXIÓN EN SERIE (${br[0].length} altavoces en una sola rama): las impedancias se suman. Z = ${sum(br[0])} = ${f1(Z)} Ω. Pasa la misma corriente por todos; si uno se abre, se callan todos.`;
+ if(br.every(b=>b.length===1)) return `CONEXIÓN EN PARALELO (${br.length} altavoces, cada uno en su rama): Z = 1 ÷ (${inv}) = ${f1(Z)} Ω${eq?` (iguales: ${f1(Zb[0])} ÷ ${br.length})`:''}. Todos reciben la misma tensión; si uno falla, los demás siguen.`;
+ return `CONEXIÓN MIXTA (${br.length} ramas en paralelo con altavoces en serie): primero cada rama — ${br.map((b,i)=>`rama ${i+1} = ${b.length>1?sum(b)+' = ':''}${f1(Zb[i])} Ω`).join('; ')}. Después las ramas en paralelo: Z = 1 ÷ (${inv}) = ${f1(Z)} Ω${eq?` (iguales: ${f1(Zb[0])} ÷ ${br.length})`:''}. Si un altavoz se abre, se calla solo su rama.`;
+}
+// ---------- esquema SVG ----------
+function svgSpk(x,y,c='#0b0b10'){return `<rect x="${x}" y="${y-7}" width="8" height="14" fill="#fff" stroke="${c}" stroke-width="2"/><path d="M${x+8} ${y-7} L${x+20} ${y-15} L${x+20} ${y+15} L${x+8} ${y+7}" fill="#fff" stroke="${c}" stroke-width="2"/>`;}
+function draw(o){
+ const svg=$('#esq'); let h='', W=760, H;
+ const head=(yc)=>`<circle cx="30" cy="${yc-25}" r="12" fill="#fff" stroke="#0b0b10" stroke-width="2"/><line x1="18" y1="${yc-37}" x2="18" y2="${yc-13}" stroke="#0b0b10" stroke-width="3"/><text x="30" y="${yc-45}" font-size="11" text-anchor="middle">micro</text>
+  <rect x="8" y="${yc+12}" width="46" height="26" fill="#fff" stroke="#0b0b10" stroke-width="2"/><text x="31" y="${yc+29}" font-size="11" text-anchor="middle">música</text>
+  <path d="M42 ${yc-25} H75 V${yc-6} H90 M54 ${yc+25} H75 V${yc+6} H90" fill="none" stroke="#0b0b10" stroke-width="2"/>
+  <rect x="90" y="${yc-22}" width="56" height="44" fill="#fff" stroke="#6B3FA0" stroke-width="2.5"/><text x="118" y="${yc+5}" font-size="13" font-weight="700" text-anchor="middle" fill="#6B3FA0">MIX</text>
+  <line x1="146" y1="${yc}" x2="176" y2="${yc}" stroke="#0b0b10" stroke-width="2"/>
+  <path d="M176 ${yc-24} L216 ${yc} L176 ${yc+24} Z" fill="#fff" stroke="#0b0b10" stroke-width="2.5"/>
+  <text x="196" y="${yc+42}" font-size="11" text-anchor="middle">${esc(o.amp?o.amp.n.replace(/Amplificador( de línea)? /,''):'')}</text><text x="196" y="${yc+56}" font-size="11" text-anchor="middle" fill="#5b6168">${S.mode==='lowz'?esc(o.amp.p8+' W a 8 Ω · mín. '+o.amp.min+' Ω'):esc(o.amp.p+' W · 100 V')}</text>`;
+ if(S.mode==='lowz'){
+  const br=S.lowz.branches, maxn=Math.max(1,...br.map(b=>b.length));
+  H=Math.max(190,br.length*62+90); const yc=H/2+8; W=Math.max(560,300+maxn*78+170);
+  h+=head(yc);
+  const y0=yc-(br.length-1)*31;
+  h+=`<line x1="216" y1="${yc}" x2="250" y2="${yc}" stroke="#0b0b10" stroke-width="2"/>`;
+  if(br.length>1) h+=`<line x1="250" y1="${y0}" x2="250" y2="${y0+(br.length-1)*62}" stroke="#0b0b10" stroke-width="2.5"/>`;
+  br.forEach((b,i)=>{const y=y0+i*62; let x=270; h+=`<circle cx="250" cy="${y}" r="4" fill="#0b0b10"/><line x1="250" y1="${y}" x2="${x}" y2="${y}" stroke="#0b0b10" stroke-width="2"/>`;
+   b.forEach((id,j)=>{const s=spk(id); h+=svgSpk(x+12,y); h+=`<line x1="${x}" y1="${y}" x2="${x+12}" y2="${y}" stroke="#0b0b10" stroke-width="2"/><text x="${x+26}" y="${y+28}" font-size="11" text-anchor="middle">${s.z} Ω</text>`;
+    if(j<b.length-1) h+=`<line x1="${x+32}" y1="${y}" x2="${x+78}" y2="${y}" stroke="#0b0b10" stroke-width="2"/>`; x+=78;});
+   if(!b.length) h+=`<line x1="${x}" y1="${y}" x2="${x+150}" y2="${y}" stroke="#9aa0a6" stroke-width="2" stroke-dasharray="6 5"/><text x="${x+8}" y="${y-8}" font-size="11" fill="#b00020">rama ${i+1} vacía: añade un altavoz</text>`;
+   else h+=`<text x="${x-38}" y="${y+4}" font-size="11" fill="#5b6168">rama ${i+1}${b.length>1?' · en serie':''} · ${f1(b.reduce((t,id)=>t+spk(id).z,0))} Ω</text>`;});
+  {const nf=br.filter(b=>b.length).length; if(nf>1) h+=`<text x="200" y="${y0-26}" font-size="11" fill="#00a862" font-weight="700">${nf} ramas en paralelo</text>`;}
+  if(o.Z) h+=`<text x="${W-10}" y="${H-10}" font-size="13" text-anchor="end" font-weight="700">Z total = ${f1(o.Z)} Ω</text>`;
+ } else {
+  const zs=S.v100.zones; let rows=zs.map(z=>z.rows.reduce((t,r)=>t+r.q,0)); const per=Math.max(1,...rows.map(n=>Math.min(n,8)));
+  H=Math.max(170,zs.length*92+50); const yc=H/2; W=Math.max(560,300+per*62+80);
+  h+=head(yc); const y0=yc-(zs.length-1)*46;
+  h+=`<line x1="216" y1="${yc}" x2="240" y2="${yc}" stroke="#0b0b10" stroke-width="2"/>`;
+  if(zs.length>1) h+=`<line x1="240" y1="${y0}" x2="240" y2="${y0+(zs.length-1)*92}" stroke="#d62828" stroke-width="3"/>`;
+  zs.forEach((z,i)=>{const y=y0+i*92-14; const n=rows[i], shown=Math.min(n,8); const xe=270+shown*62+20;
+   h+=`<line x1="240" y1="${y}" x2="${xe}" y2="${y}" stroke="#d62828" stroke-width="4"/><line x1="252" y1="${y+7}" x2="258" y2="${y-7}" stroke="#d62828" stroke-width="2"/><line x1="258" y1="${y+7}" x2="264" y2="${y-7}" stroke="#d62828" stroke-width="2"/>`;
+   h+=`<text x="270" y="${y-10}" font-size="12" font-weight="700" fill="#d62828">${esc(z.name)} · ${f0(z.rows.reduce((t,r)=>t+r.tap*r.q,0))} W</text>`;
+   let x=285, k=0; z.rows.forEach(r=>{for(let q=0;q<r.q;q++){ if(k>=8)break; h+=`<circle cx="${x}" cy="${y}" r="3.5" fill="#d62828"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y+12}" stroke="#0b0b10" stroke-width="2"/><circle cx="${x-4}" cy="${y+19}" r="6" fill="#fff" stroke="#0b0b10" stroke-width="1.6"/><circle cx="${x+4}" cy="${y+19}" r="6" fill="#fff" stroke="#0b0b10" stroke-width="1.6"/>`+svgSpk(x+12,y+19)+`<text x="${x+10}" y="${y+48}" font-size="10" text-anchor="middle">${f1(r.tap)} W</text>`; x+=62; k++;}});
+   if(n>8) h+=`<text x="${x}" y="${y+24}" font-size="12" fill="#5b6168">+${n-8} más</text>`;});
+  h+=`<text x="${W-10}" y="${H-8}" font-size="11" text-anchor="end" fill="#5b6168">Unifilar: la línea roja son los dos hilos de 100 V. Todos en paralelo.</text>`;
+ }
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`); svg.setAttribute('width',W); svg.setAttribute('height',H); svg.innerHTML=`<g font-family="Inter,sans-serif">${h}</g>`;
+ return svg.outerHTML;
+}
+// ---------- interfaz del simulador ----------
+function opts(list,sel,lab){return list.map(x=>`<option value="${x.id}"${x.id===sel?' selected':''}>${esc(lab(x))}</option>`).join('');}
+function renderBuild(){
+ const b=$('#build');
+ if(S.mode==='lowz'){const z=S.lowz.zone;
+  b.innerHTML=`<h3>4 · Altavoces y conexión</h3>
+  <p class="small">Cada rama lleva altavoces en serie. Las ramas van en paralelo entre sí.</p>
+  ${S.lowz.branches.map((br,i)=>`<div class="branch"><div class="row" style="justify-content:space-between"><b>Rama ${i+1}</b><button class="mini" data-delb="${i}" aria-label="Quitar rama ${i+1}">Quitar rama</button></div>
+   <div>${br.map((id,j)=>`<span class="chip"><select class="mini" data-chg="${i}:${j}" aria-label="Cambiar modelo" style="border:0;background:transparent;min-height:32px;padding:2px 4px">${opts(SPK.lowz,id,s=>s.n)}</select><button data-dels="${i}:${j}" aria-label="Quitar altavoz">✕</button></span>`).join('')||'<span class="small">Rama vacía</span>'}</div>
+   <div class="row"><span class="small">Añadir:</span><select data-sel="${i}" aria-label="Modelo de altavoz para añadir">${opts(SPK.lowz,'C8',s=>`${s.n} · ${s.w} W · ${s.s} dB`)}</select><button class="mini" data-adds="${i}">+ en serie</button></div></div>`).join('')}
+  <div class="row"><button class="mini" id="addb">+ Rama en paralelo</button></div>
+  <div class="row"><button class="mini" data-pre="par">Todos en paralelo</button><button class="mini" data-pre="ser">Todos en serie</button><button class="mini" data-pre="2">Ramas de 2</button></div>
+  <h3 style="margin-top:10px">5 · Zona y cable</h3>
+  <div class="row"><label>Ruido de fondo (dB) <input type="number" id="zr" value="${z.ruido}" style="width:90px"></label><label>Distancia al público (m) <input type="number" id="zd" value="${z.d}" min="1" style="width:90px"></label></div>
+  <div class="row"><label>Metros de cable <input type="number" id="zm" value="${z.m}" min="1" style="width:90px"></label><label>Sección <select id="zs">${CAB.map(c=>`<option value="${c.s}"${c.s===S.lowz.sec?' selected':''}>${f1(c.s)}</option>`).join('')}</select> mm²</label></div>`;
+ } else {
+  b.innerHTML=`<h3>4 · Zonas y altavoces</h3><p class="small">Cada zona es una línea de 100 V. Los altavoces cuelgan de ella en paralelo, cada uno con su transformador y su toma.</p>
+  ${S.v100.zones.map((z,i)=>`<div class="branch"><div class="row" style="justify-content:space-between"><input value="${esc(z.name)}" data-zn="${i}" aria-label="Nombre de la zona" style="width:150px;font-weight:700">${S.v100.zones.length>1?`<button class="mini" data-delz="${i}">Quitar zona</button>`:''}</div>
+   <div class="row"><label>Ruido <input type="number" data-zf="${i}:ruido" value="${z.ruido}" style="width:76px"></label><label>Distancia <input type="number" data-zf="${i}:d" value="${z.d}" min="1" style="width:70px"></label><label>Cable (m) <input type="number" data-zf="${i}:m" value="${z.m}" min="1" style="width:76px"></label></div>
+   ${z.rows.map((r,j)=>{const s=spk(r.id);return `<div class="row"><select data-rid="${i}:${j}" aria-label="Modelo">${opts(SPK.v100,r.id,x=>`${x.n} · ${x.s} dB`)}</select><select data-rtap="${i}:${j}" aria-label="Toma">${s.taps.map(t=>`<option value="${t}"${t===r.tap?' selected':''}>${f1(t)} W</option>`).join('')}</select><label>× <input type="number" min="0" max="60" data-rq="${i}:${j}" value="${r.q}" style="width:70px" aria-label="Cantidad"></label><button class="mini" data-delr="${i}:${j}" aria-label="Quitar fila">✕</button></div>`;}).join('')}
+   <button class="mini" data-addr="${i}">+ Altavoces</button></div>`).join('')}
+  <button class="mini" id="addz">+ Zona</button>`;
+ }
+}
+function renderTop(){
+ $('#scen').innerHTML=Object.entries(SC).map(([k,v])=>`<option value="${k}"${k===S.scen?' selected':''}>${v.n}</option>`).join('');
+ $('#scenTip').textContent=SC[S.scen].tip;
+ document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
+ $('#amp').innerHTML=opts(AMPS[S.mode],S.amp,a=>S.mode==='lowz'?`${a.n} · ${a.p8} W a 8 Ω · mín. ${a.min} Ω · ${eur(a.eur)}`:`${a.n} · ${a.p} W · ${eur(a.eur)}`);
+}
+function kpi(cls,big,lab,pct){return `<div class="kpi ${cls||''}"><b>${big}</b><span>${lab}</span>${pct!=null?`<div class="bar"><i style="width:${Math.min(100,Math.max(2,pct))}%;background:${cls==='r'?'var(--red)':cls==='a'?'var(--amb)':'var(--grn)'}"></i></div>`:''}</div>`;}
+function renderResults(){
+ const o=calc(); let k='';
+ if(S.mode==='lowz'&&o.Z){k+=kpi(o.zst,f1(o.Z)+' Ω','Impedancia total · mínimo '+o.amp.min+' Ω');k+=kpi(o.zst,f0(o.PL)+' W','Potencia a los altavoces · máx. '+f0(o.Pmax)+' W',o.PL/o.Pmax*100);k+=kpi(o.sst,f1(o.spl)+' dB','Nivel en el público · ruido '+S.lowz.zone.ruido+' dB',(o.spl-S.lowz.zone.ruido)/25*100);k+=kpi(o.cst,f1(o.loss)+' %','Potencia perdida en el cable',o.loss);}
+ if(S.mode==='v100'&&o.n){k+=kpi(o.ast,f0(o.tot)+' W','Suma de tomas');k+=kpi(o.ast,f1(o.need)+' W','Necesario con +25 % · amplificador '+o.amp.p+' W',o.need/o.amp.p*100);const w=o.zones.filter(z=>z.n).sort((a,b)=>(a.spl-a.ruido)-(b.spl-b.ruido))[0];if(w)k+=kpi(w.st,f1(w.spl)+' dB','Zona más justa: '+w.name+' (ruido '+w.ruido+')',(w.spl-w.ruido)/25*100);const ml=Math.max(...o.zones.map(z=>z.loss));k+=kpi(ml<3?'g':'a',f1(ml)+' %','Mayor pérdida en cable',ml);}
+ $('#kpis').innerHTML=k;
+ $('#msgs').innerHTML=o.msgs.map(([c,t,k])=>`<li class="${c}">${(c==='a'||c==='r')&&k?`<span class="key">${esc(k)}</span>`:''}${esc(t)}</li>`).join('');
+ $('#ztable').innerHTML=S.mode==='v100'&&o.n?`<div class="scroll"><table class="zt"><tr><th>Zona</th><th>Tomas</th><th>Z de la línea</th><th>Cable</th><th>Pérdida</th><th>Nivel</th></tr>${o.zones.map(z=>`<tr><td>${esc(z.name)}</td><td>${f1(z.P)} W</td><td>${z.Z?f0(z.Z)+' Ω':'—'}</td><td>${f1(z.Rc)} Ω</td><td>${f1(z.loss)} %</td><td>${z.spl!=null?f1(z.spl)+' dB':'—'}</td></tr>`).join('')}</table></div>`:'';
+ draw(o); renderObjective(o); save(); return o;
+}
+function rerender(){renderTop();renderBuild();renderResults();}
+// eventos
+$('#scen').addEventListener('change',e=>{push();const k=e.target.value;const keep=S.mode;S=fresh(k);rerender();});
+$('#modeSeg').addEventListener('click',e=>{const m=e.target.dataset.m;if(!m||m===S.mode)return;push();S.mode=m;S.amp=m==='lowz'?'B40':'L120';if(m==='v100'&&SC[S.scen].mode==='lowz'){S.v100.zones=[{...SC[S.scen].zones[0],sec:1.5,rows:[{id:'T100',tap:6,q:4}]}];}rerender();});
+$('#amp').addEventListener('change',e=>{push();S.amp=e.target.value;renderResults();});
+$('#build').addEventListener('click',e=>{const d=e.target.dataset;if(!Object.keys(d).length&&e.target.id!=='addb'&&e.target.id!=='addz')return;push();
+ const L=S.lowz.branches;
+ if(e.target.id==='addb'){const prev=L.filter(b=>b.length).slice(-1)[0];L.push([prev?prev[0]:'C8']);}
+ else if(d.delb!=null)L.splice(+d.delb,1);
+ else if(d.dels){const[i,j]=d.dels.split(':').map(Number);L[i].splice(j,1);}
+ else if(d.adds!=null){const i=+d.adds;L[i].push($(`[data-sel="${i}"]`).value);}
+ else if(d.pre){const all=L.flat();if(!all.length)return;S.lowz.branches=d.pre==='par'?all.map(x=>[x]):d.pre==='ser'?[all]:all.reduce((a,x,i)=>(i%2?a[a.length-1].push(x):a.push([x]),a),[]);}
+ else if(e.target.id==='addz')S.v100.zones.push({name:'Zona '+(S.v100.zones.length+1),ruido:55,d:4,m:50,sec:1.5,rows:[{id:'T100',tap:6,q:2}]});
+ else if(d.delz!=null)S.v100.zones.splice(+d.delz,1);
+ else if(d.addr!=null)S.v100.zones[+d.addr].rows.push({id:'T100',tap:6,q:1});
+ else if(d.delr){const[i,j]=d.delr.split(':').map(Number);S.v100.zones[i].rows.splice(j,1);}
+ else {hist.pop();return;}
+ renderBuild();renderResults();});
+$('#build').addEventListener('change',e=>{const t=e.target,d=t.dataset;push();
+ if(t.id==='zr')S.lowz.zone.ruido=+t.value;else if(t.id==='zd')S.lowz.zone.d=Math.max(1,+t.value);else if(t.id==='zm')S.lowz.zone.m=Math.max(1,+t.value);else if(t.id==='zs')S.lowz.sec=+t.value;
+ else if(d.zn!=null)S.v100.zones[+d.zn].name=t.value||'Zona';
+ else if(d.zf){const[i,k]=d.zf.split(':');S.v100.zones[+i][k]=Math.max(k==='ruido'?0:1,+t.value);}
+ else if(d.rid){const[i,j]=d.rid.split(':').map(Number);const r=S.v100.zones[i].rows[j];r.id=t.value;r.tap=spk(t.value).taps[0];renderBuild();}
+ else if(d.rtap){const[i,j]=d.rtap.split(':').map(Number);S.v100.zones[i].rows[j].tap=+t.value;}
+ else if(d.rq){const[i,j]=d.rq.split(':').map(Number);S.v100.zones[i].rows[j].q=Math.max(0,Math.min(60,Math.round(+t.value)||0));}
+ else if(d.chg){const[i,j]=d.chg.split(':').map(Number);S.lowz.branches[i][j]=t.value;}
+ else if(d.sel!=null){hist.pop();return;}
+ renderResults();});
+$('#build').addEventListener('input',e=>{const t=e.target,d=t.dataset;if(t.type!=='number'||t.value==='')return;const v=+t.value;
+ if(t.id==='zr')S.lowz.zone.ruido=v;else if(t.id==='zd'&&v>=1)S.lowz.zone.d=v;else if(t.id==='zm'&&v>=1)S.lowz.zone.m=v;
+ else if(d.zf){const[i,k]=d.zf.split(':');if(k==='ruido'||v>=1)S.v100.zones[+i][k]=v;}
+ else if(d.rq){const[i,j]=d.rq.split(':').map(Number);S.v100.zones[i].rows[j].q=Math.max(0,Math.min(60,Math.round(v)||0));}
+ else return; renderResults();});
+$('#undo').addEventListener('click',()=>{const p=hist.pop();if(p){S=JSON.parse(p);rerender();}});
+$('#reset').addEventListener('click',()=>{push();reto=null;S=fresh(S.scen);rerender();});
+$('#alumno').addEventListener('input',save);
+// ---------- aprende ----------
+const LEARN=[
+ ['La cadena de una instalación','Micrófono y fuentes → mesa → amplificador → líneas → altavoces. El micrófono y el altavoz son transductores: pasan de sonido a electricidad y al revés.','En el esquema la señal va siempre de izquierda a derecha.'],
+ ['La impedancia que diseñamos','De todas las impedancias de la instalación, la que decides tú es la carga del amplificador: los altavoces y cómo los conectas.','Nunca por debajo del mínimo del amplificador.'],
+ ['Serie, paralelo y mixto','Serie: se suman (sube la impedancia; si uno falla, se callan todos). Paralelo: baja (iguales: Z ÷ n; si uno falla, los demás siguen). Mixto: primero cada rama, luego las ramas.','En paralelo, siempre menos que el altavoz más pequeño.'],
+ ['Nivel en el público','Nivel = sensibilidad + 10·log P − 20·log d. Doblar la potencia: +3 dB. Doblar la distancia: −6 dB.','Para entender la voz: 10 dB o más por encima del ruido de fondo.'],
+ ['El cable también cuenta','El cobre tiene resistencia: R = 2 · L · 0,0172 ÷ S. En baja impedancia, con muchos metros, el cable se come mucha potencia.','Más tensión → menos corriente → menos pérdidas.'],
+ ['Baja impedancia o 100 V','Baja impedancia: pocos altavoces y cerca. 100 V: muchos altavoces o mucha distancia. Todos en paralelo con transformador y toma.','Amplificador de 100 V ≥ suma de tomas × 1,25.']];
+$('#v-aprende').innerHTML=`<div class="cards">${LEARN.map(([t,p,r])=>`<div class="card"><h3>${t}</h3><p>${p}</p><p class="rule">${r}</p></div>`).join('')}</div>`;
+// ---------- retos ----------
+const RETOS=[
+ {id:'R1',t:'El bar',lvl:'fácil',txt:'En un bar hay dos cajas de 8 Ω conectadas en serie a un amplificador de mínimo 4 Ω. Suenan flojas. Consigue la máxima potencia sin bajar del mínimo.',
+  q:'Si conectas las dos cajas en paralelo, ¿qué impedancia total tendrás (Ω)?',a:4,tol:.05,hint:'Dos iguales en paralelo: la de una dividida entre dos.',
+  pre:()=>{const s=fresh('bar');s.amp='B40';s.lowz.branches=[['C8','C8']];return s;},
+  ok:o=>S.mode==='lowz'&&o.n===2&&Math.abs(o.Z-4)<.05,why:o=>o.Z>4.05?'Todavía están en serie: la impedancia es demasiado alta.':o.n!==2?'Usa solo las dos cajas.':'Revisa la conexión.'},
+ {id:'R2',t:'Cuatro cajas',lvl:'fácil',txt:'Ahora hay cuatro cajas de 8 Ω y un amplificador de mínimo 4 Ω. Alguien las ha puesto todas en paralelo. Arréglalo para que suenen todas igual y el amplificador vaya seguro.',
+  q:'Con dos ramas de dos cajas en serie, ¿qué impedancia total tienes (Ω)?',a:8,tol:.05,hint:'Cada rama: 8 + 8. Dos ramas iguales en paralelo: la mitad.',
+  pre:()=>{const s=fresh('bar');s.amp='B120';s.lowz.branches=[['C8'],['C8'],['C8'],['C8']];return s;},
+  ok:o=>S.mode==='lowz'&&o.n===4&&o.Z>=4-1e-6&&new Set(o.Zb.map(x=>x.toFixed(2))).size===1&&o.Z<=8.01,why:o=>o.Z<4?'Por debajo del mínimo del amplificador.':o.Z>8.01?'Funciona, pero con impedancia muy alta: suena poco.':'Las ramas deben ser iguales para que suenen igual.'},
+ {id:'R3',t:'Salón de actos',lvl:'medio',txt:'Sonoriza el salón de actos con ocho altavoces de techo de 8 Ω y el amplificador B-40 (mínimo 4 Ω). El amplificador tiene que ir al máximo sin pasarse y ningún altavoz puede ir sobrecargado.',
+  q:'Con cuatro ramas de dos altavoces en serie, ¿qué impedancia total tienes (Ω)?',a:4,tol:.05,hint:'Cada rama 16 Ω; cuatro ramas iguales: 16 ÷ 4.',
+  pre:()=>{const s=fresh('salon');s.amp='B40';s.lowz.branches=[['T8','T8','T8','T8','T8','T8','T8','T8']];return s;},
+  ok:o=>S.mode==='lowz'&&o.n===8&&Math.abs(o.Z-4)<.05&&new Set(o.Zb.map(x=>x.toFixed(2))).size===1&&!o.msgs.some(m=>m[1].startsWith('Altavoz sobrecargado')),why:o=>o.Z<4?'Por debajo del mínimo.':'Busca ramas iguales que den justo 4 Ω.'},
+ {id:'R4',t:'El pasillo largo',lvl:'medio',txt:'En el colegio, el pasillo está a 120 m del amplificador. Prueba primero en baja impedancia y mira cuánto se pierde en el cable. Después pásate a 100 V y consigue que en Pasillos se pierda menos del 3 %.',
+  q:'¿Qué resistencia tienen 120 m de manguera de 2 × 1,5 mm², ida y vuelta (Ω)?',a:2.75,tol:.1,hint:'R = 2 · L · 0,0172 ÷ S = 2 · 120 · 0,0172 ÷ 1,5.',
+  pre:()=>{const s=fresh('colegio');s.mode='lowz';s.amp='B40';s.lowz.branches=[['T8','T8'],['T8','T8']];return s;},
+  ok:o=>{if(S.mode!=='v100')return false;const z=o.zones.find(z=>/pasillo/i.test(z.name));return !!z&&z.n>0&&z.loss<3&&o.ast!=='r';},why:()=>S.mode!=='v100'?'Sigues en baja impedancia: cambia el tipo de instalación.':'Revisa la zona Pasillos y el amplificador.'},
+ {id:'R5',t:'El amplificador justo',lvl:'medio',txt:'El colegio tiene 12 altavoces de techo a 3 W en Aulas y 6 a 6 W en Pasillos (el patio, de momento, sin altavoces). Elige el amplificador de línea más pequeño que cumpla con el 25 % de margen.',
+  q:'¿Qué potencia mínima necesita el amplificador, con el 25 % (W)?',a:90,tol:.5,hint:'12 × 3 + 6 × 6 = 72 W; × 1,25.',
+  pre:()=>{const s=fresh('colegio');s.amp='L60';s.v100.zones[0].rows=[{id:'T100',tap:3,q:12}];s.v100.zones[1].rows=[{id:'T100',tap:6,q:6}];s.v100.zones[2].rows=[];return s;},
+  ok:o=>S.mode==='v100'&&Math.abs(o.tot-72)<.01&&S.amp==='L120',why:o=>Math.abs(o.tot-72)>.01?'No cambies los altavoces de este reto.':'Ese amplificador no cumple o no es el más pequeño que cumple.'},
+ {id:'R6',t:'El patio',lvl:'difícil',txt:'En el patio hay 75 dB de ruido y el público está a 15 m. Con dos columnas no se entiende nada. Cambia altavoces o tomas hasta que el patio supere el ruido en 10 dB, sin que el amplificador se quede corto.',
+  q:'Una bocina de 103 dB con la toma de 7,5 W, ¿qué nivel da a 15 m (dB)? (10·log 7,5 ≈ 8,75; 20·log 15 ≈ 23,5)',a:88.2,tol:1,hint:'103 + 8,75 − 23,5.',
+  pre:()=>{const s=fresh('colegio');s.amp='L120';s.v100.zones[0].rows=[{id:'T100',tap:3,q:8}];s.v100.zones[1].rows=[{id:'T100',tap:6,q:4}];s.v100.zones[2].rows=[{id:'K100',tap:10,q:2}];return s;},
+  ok:o=>{if(S.mode!=='v100')return false;const z=o.zones.find(z=>/patio/i.test(z.name));return !!z&&z.n>0&&z.spl>=z.ruido+10&&o.ast!=='r';},why:o=>o.ast==='r'?'El amplificador se ha quedado corto.':'El patio todavía no supera el ruido en 10 dB.'},
+ {id:'R7',t:'Cajas de 4 Ω',lvl:'fácil',txt:'Alguien ha conectado dos cajas de 4 Ω en paralelo al amplificador B-120 (mínimo 4 Ω). Mira el aviso rojo y arréglalo sin cambiar las cajas ni el amplificador.',
+  q:'Dos cajas de 4 Ω en paralelo, ¿qué impedancia dan (Ω)?',a:2,tol:.05,hint:'Dos iguales en paralelo: 4 ÷ 2.',
+  pre:()=>{const s=fresh('bar');s.amp='B120';s.lowz.branches=[['C4'],['C4']];return s;},
+  ok:o=>S.mode==='lowz'&&S.amp==='B120'&&o.n===2&&S.lowz.branches.flat().every(x=>x==='C4')&&o.Z>=4-1e-6,why:o=>S.lowz.branches.flat().some(x=>x!=='C4')||o.n!==2?'Usa solo las dos cajas de 4 Ω.':S.amp!=='B120'?'No cambies el amplificador.':'Sigues por debajo de 4 Ω: ¿y si las pones en serie?'},
+ {id:'R8',t:'Las columnas',lvl:'fácil',txt:'Un salón usa dos columnas de 16 Ω con el amplificador B-250, que no admite menos de 8 Ω. Están en serie y suenan flojas. Sácales el máximo sin bajar del mínimo.',
+  q:'Dos columnas de 16 Ω en paralelo, ¿qué impedancia dan (Ω)?',a:8,tol:.05,hint:'16 ÷ 2.',
+  pre:()=>{const s=fresh('salon');s.amp='B250';s.lowz.branches=[['K16','K16']];return s;},
+  ok:o=>S.mode==='lowz'&&S.amp==='B250'&&o.n===2&&Math.abs(o.Z-8)<.05&&!o.msgs.some(m=>m[1].startsWith('Altavoz sobrecargado')),why:o=>o.n!==2?'Usa solo las dos columnas.':o.Z>8.05?'Siguen en serie: impedancia demasiado alta.':'Revisa la conexión y que no haya sobrecarga.'},
+ {id:'R9',t:'El aula',lvl:'medio',txt:'Sonoriza el aula con cuatro altavoces de techo de 8 Ω y el B-40. Ahora están los cuatro en serie. Consigue que suenen todos igual, sin bajar del mínimo, sin sobrecargar ninguno y con nivel claro sobre el ruido.',
+  q:'Cuatro altavoces de 8 Ω en serie, ¿qué impedancia dan (Ω)?',a:32,tol:.05,hint:'En serie se suman: 8 + 8 + 8 + 8.',
+  pre:()=>{const s=fresh('aula');s.amp='B40';s.lowz.branches=[['T8','T8','T8','T8']];return s;},
+  ok:o=>S.mode==='lowz'&&o.n===4&&o.Z>=4-1e-6&&o.Z<=8.01&&new Set(o.Zb.map(x=>x.toFixed(2))).size===1&&o.sst==='g'&&!o.msgs.some(m=>m[1].startsWith('Altavoz sobrecargado')),why:o=>o.Z<4?'Por debajo del mínimo.':o.Z>8.01?'Impedancia todavía alta: el amplificador va desaprovechado.':o.msgs.some(m=>m[1].startsWith('Altavoz sobrecargado'))?'Algún altavoz está sobrecargado.':'Las ramas deben ser iguales.'},
+ {id:'R10',t:'El cable del escenario',lvl:'medio',txt:'En el bar, las dos cajas de 8 Ω están ahora a 40 m del amplificador, en paralelo, con manguera de 1,5 mm². Sin tocar las cajas ni su conexión, consigue que el cable pierda menos del 10 %.',
+  q:'¿Qué resistencia tienen 40 m de manguera de 2 × 4 mm², ida y vuelta (Ω)? (dos decimales)',a:0.34,tol:.02,hint:'R = 2 · 40 · 0,0172 ÷ 4.',
+  pre:()=>{const s=fresh('bar');s.amp='B40';s.lowz.branches=[['C8'],['C8']];s.lowz.zone.m=40;return s;},
+  ok:o=>S.mode==='lowz'&&o.n===2&&Math.abs(o.Z-4)<.05&&S.lowz.zone.m>=40&&o.loss<10,why:o=>Math.abs(o.Z-4)>.05||o.n!==2?'No cambies las cajas ni su conexión en paralelo.':S.lowz.zone.m<40?'Los 40 m no se pueden acortar.':'El cable sigue perdiendo demasiado: prueba otra sección.'},
+ {id:'R11',t:'El colegio completo',lvl:'difícil',txt:'Diseña el colegio entero en 100 V: las tres zonas con altavoces, que en cada zona se entienda (10 dB sobre el ruido), que ningún cable pierda el 3 % o más y que el amplificador cumpla con su margen del 25 %.',
+  q:'Una zona con 60 W de tomas, ¿qué impedancia tiene su línea (Ω)? (sin decimales)',a:167,tol:1,hint:'Z = 100² ÷ P = 10 000 ÷ 60.',
+  pre:()=>{const s=fresh('colegio');s.amp='L120';return s;},
+  ok:o=>S.mode==='v100'&&o.ast==='g'&&o.zones.length>=3&&o.zones.every(z=>z.n>0&&z.st==='g'&&z.loss<3),why:o=>S.mode!=='v100'?'Tiene que ser línea de 100 V.':o.ast!=='g'?'El amplificador no cumple el 25 % de margen.':o.zones.some(z=>!z.n)?'Hay zonas sin altavoces.':o.zones.some(z=>z.st!=='g')?'Alguna zona no supera el ruido en 10 dB.':'Algún cable pierde el 3 % o más.'},
+ {id:'R12',t:'El presupuesto del aula',lvl:'difícil',txt:'El centro solo tiene 420 € (sin IVA) para el aula, contando mesa y micrófono. Diséñala en baja impedancia: impedancia segura, ningún altavoz sobrecargado y nivel claro sobre el ruido. Mira el presupuesto en «Al taller».',
+  q:'Amplificador B-40 más dos altavoces de techo, ¿cuánto suman (€)?',a:220,tol:.5,hint:'150 + 2 × 35.',
+  pre:()=>{const s=fresh('aula');s.amp='B120';s.lowz.branches=[['C8'],['C8']];return s;},
+  ok:o=>{if(S.mode!=='lowz')return false;const sub=material(o).reduce((t,[,q,p])=>t+q*p,0);return o.zst!=='r'&&o.sst==='g'&&!o.msgs.some(m=>m[1].startsWith('Altavoz sobrecargado'))&&sub<=420;},
+  why:o=>{const sub=material(o).reduce((t,[,q,p])=>t+q*p,0);return o.zst==='r'?'La impedancia baja del mínimo.':o.msgs.some(m=>m[1].startsWith('Altavoz sobrecargado'))?'Hay un altavoz sobrecargado: el amplificador le da más de lo que aguanta. Prueba otra conexión.':o.sst!=='g'?'No se entiende bien en el aula.':`Te pasas: ${eur(sub)} sin IVA.`;}}];
+function renderRetos(){
+ $('#v-retos').innerHTML=`<p>Primero calcula a mano y escribe tu resultado. Después carga el reto en el simulador, móntalo y pulsa <b>Comprobar</b>.</p>`+RETOS.map(r=>`<div class="reto${done[r.id]?' done':''}" id="c-${r.id}"><h3>${r.t}<span class="tag">${r.lvl}</span>${done[r.id]?'<span class="tag" style="background:var(--acc);color:#fff">superado</span>':''}</h3><p>${r.txt}</p>
+ <div class="row"><label for="p-${r.id}"><b>Calcula tú primero:</b> ${r.q}</label></div>
+ <div class="row"><input id="p-${r.id}" inputmode="decimal" style="width:130px" aria-label="Tu resultado"><button class="mini" data-chk="${r.id}">Comprobar cálculo</button><button class="mini" data-go="${r.id}">Cargar en el simulador</button></div><div id="f-${r.id}"></div></div>`).join('');
+}
+$('#v-retos').addEventListener('click',e=>{const d=e.target.dataset;
+ if(d.chk){const r=RETOS.find(x=>x.id===d.chk),v=parseFloat(String($('#p-'+r.id).value).replace(',','.')),fb=$('#f-'+r.id);
+  fb.innerHTML=isNaN(v)?`<div class="fb" style="background:var(--mist)">Escribe un número.</div>`:Math.abs(v-r.a)<=r.tol?`<div class="fb msgs g" style="background:color-mix(in srgb,var(--grn) 14%,transparent)">Correcto: ${f1(r.a)}. Ahora cárgalo en el simulador.</div>`:`<div class="fb" style="background:color-mix(in srgb,var(--amb) 16%,transparent)">Todavía no. Pista: ${esc(r.hint)}</div>`;}
+ if(d.go){const r=RETOS.find(x=>x.id===d.go);push();S=r.pre();reto=r.id;showTab('simula');rerender();}});
+function renderObjective(o){const box=$('#objective');if(!reto){box.style.display='none';return;}const r=RETOS.find(x=>x.id===reto);
+ box.style.display='block';box.innerHTML=`<h3>Reto: ${r.t}</h3><p style="margin:6px 0">${r.txt}</p><div class="row"><button id="rchk" style="background:var(--acc);color:#fff;border-color:var(--acc)">Comprobar</button><button id="rout">Salir del reto</button></div><div id="rfb"></div>`;
+ $('#rchk').onclick=()=>{const oo=calc();const ok=r.ok(oo);$('#rfb').innerHTML=ok?`<div class="fb" style="background:color-mix(in srgb,var(--grn) 18%,transparent)"><b>¡Reto superado!</b> Lleva este diseño al taller desde la pestaña «Al taller».</div>`:`<div class="fb" style="background:color-mix(in srgb,var(--amb) 18%,transparent)">Todavía no: ${esc(r.why(oo))}</div>`;if(ok){done[r.id]=true;save();renderRetos();}};
+ $('#rout').onclick=()=>{reto=null;renderResults();};}
+// ---------- al taller ----------
+function material(o){const it=[];
+ it.push([o.amp.n,1,o.amp.eur]);
+ if(S.mode==='lowz'){const c={};S.lowz.branches.flat().forEach(id=>c[id]=(c[id]||0)+1);Object.entries(c).forEach(([id,q])=>it.push([spk(id).n,q,spk(id).eur]));const cb=CAB.find(x=>x.s===S.lowz.sec);it.push([`Manguera de altavoz 2 × ${f1(cb.s)} mm² (m)`,S.lowz.zone.m,cb.eur]);}
+ else{const c={};S.v100.zones.forEach(z=>z.rows.forEach(r=>{if(r.q)c[r.id]=(c[r.id]||0)+r.q;}));Object.entries(c).forEach(([id,q])=>it.push([spk(id).n,q,spk(id).eur]));const m=S.v100.zones.reduce((t,z)=>t+(z.rows.some(r=>r.q)?z.m:0),0);it.push(['Manguera de altavoz 2 × 1,5 mm² (m)',m,CAB[0].eur]);}
+ FIX.forEach(x=>it.push([x.n,1,x.eur]));return it;}
+function renderTaller(){const o=calc();if(!o.n){$('#v-taller').innerHTML='<p>Monta primero una instalación en el simulador.</p>';return;}
+ const svg=draw(o), it=material(o), sub=it.reduce((t,[,q,p])=>t+q*p,0), name=$('#alumno').value||'__________';
+ const res=S.mode==='lowz'?[['Tipo','Baja impedancia'],['Impedancia total',f1(o.Z)+' Ω (mínimo del amplificador '+o.amp.min+' Ω)'],['Potencia a los altavoces',f0(o.PL)+' W'],['Nivel en el público',f1(o.spl)+' dB (ruido '+S.lowz.zone.ruido+' dB a '+S.lowz.zone.d+' m)'],['Pérdida en el cable',f1(o.loss)+' %']]:[['Tipo','Línea de 100 V'],['Suma de tomas',f1(o.tot)+' W'],['Necesario con +25 %',f1(o.need)+' W (amplificador '+o.amp.p+' W)'],...o.zones.filter(z=>z.n).map(z=>['Zona '+z.name,f1(z.P)+' W · '+f1(z.spl)+' dB (ruido '+z.ruido+') · cable '+f1(z.loss)+' %'])];
+ const chk=S.mode==='lowz'?['Comprobar con el polímetro la impedancia de cada rama antes de conectar (saldrá algo menos que la nominal).','Respetar la polaridad (+ y −) en todos los altavoces de una misma rama.','Conectar todo con el amplificador apagado y el volumen al mínimo.','Encender: fuentes → mesa → amplificador. Apagar al revés.','Subir el volumen poco a poco y comprobar que suenan todos igual.']:['Conectar cada altavoz a su toma (anotada en el esquema) y al común del transformador.','Todos los altavoces en paralelo sobre la línea de cada zona.','No medir la línea de 100 V con el amplificador encendido.','Encender: fuentes → mesa → amplificador. Apagar al revés.','Comprobar zona por zona que suenan todos y que el nivel es parecido.'];
+ $('#v-taller').innerHTML=`<div class="row"><button id="copy">Copiar resumen</button><span class="small">Para imprimir, usa el menú del navegador o haz una captura de esta hoja.</span></div>
+ <div class="sheet" id="sheet"><h2>Hoja de taller · ${esc(SC[S.scen].n)}</h2><p>Alumno: <b>${esc(name)}</b> · ${new Date().toLocaleDateString('es-ES')}${reto?' · Reto: '+esc(RETOS.find(r=>r.id===reto).t):''}</p>
+ <h3>Esquema unifilar</h3><div style="overflow-x:auto">${svg}</div>
+ <h3>Resultados del diseño</h3><table>${res.map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>
+ <h3>Material y presupuesto (precios orientativos)</h3><div class="scroll"><table><tr><th>Material</th><th class="n">Cant.</th><th class="n">Precio</th><th class="n">Importe</th></tr>${it.map(([n,q,p])=>`<tr><td>${esc(n)}</td><td class="n">${q}</td><td class="n">${eur(p)}</td><td class="n">${eur(q*p)}</td></tr>`).join('')}
+ <tr><td colspan="3"><b>Subtotal</b></td><td class="n">${eur(sub)}</td></tr><tr><td colspan="3">IVA 21 %</td><td class="n">${eur(sub*.21)}</td></tr><tr><td colspan="3"><b>Total</b></td><td class="n"><b>${eur(sub*1.21)}</b></td></tr></table></div>
+ <h3>Antes de montar en el taller</h3><ul>${chk.map(c=>`<li>${c}</li>`).join('')}</ul>
+ <h3>Medidas en el taller</h3><table><tr><th>Qué mido</th><th>Valor calculado</th><th>Valor medido</th></tr>${S.mode==='lowz'?S.lowz.branches.filter(b=>b.length).map((b,i)=>`<tr><td>Impedancia de la rama ${i+1} (polímetro)</td><td>${f1(b.reduce((t,id)=>t+spk(id).z,0))} Ω nominal</td><td></td></tr>`).join(''):S.v100.zones.filter(z=>z.rows.some(r=>r.q)).map(z=>`<tr><td>¿Suenan todos los altavoces de ${esc(z.name)}?</td><td>${z.rows.reduce((t,r)=>t+r.q,0)} altavoces</td><td></td></tr>`).join('')}</table></div>`;
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#sheet').innerText);$('#copy').textContent='Copiado';}catch(e){$('#copy').textContent='No se pudo copiar';}};}
+// ---------- catálogo (módulo informativo) ----------
+function sym(k){const b='stroke="#0b0b10" stroke-width="2" fill="#fff"';
+ const g={amp:`<line x1="10" y1="28" x2="50" y2="28" stroke="#0b0b10" stroke-width="2"/><path d="M50 10 L86 28 L50 46 Z" ${b}/><line x1="86" y1="28" x2="140" y2="28" stroke="#0b0b10" stroke-width="2"/>`,
+ amp100:`<line x1="10" y1="28" x2="50" y2="28" stroke="#0b0b10" stroke-width="2"/><path d="M50 10 L86 28 L50 46 Z" ${b}/><text x="63" y="31" font-size="8" text-anchor="middle">100V</text><line x1="86" y1="28" x2="150" y2="28" stroke="#d62828" stroke-width="4"/>`,
+ spk:`<line x1="10" y1="28" x2="60" y2="28" stroke="#0b0b10" stroke-width="2"/>`+svgSpk(60,28),
+ spk100:`<line x1="10" y1="12" x2="150" y2="12" stroke="#d62828" stroke-width="4"/><line x1="60" y1="12" x2="60" y2="24" stroke="#0b0b10" stroke-width="2"/><circle cx="56" cy="31" r="6" ${b} stroke-width="1.6"/><circle cx="64" cy="31" r="6" ${b} stroke-width="1.6"/>`+svgSpk(72,31),
+ cab:`<line x1="10" y1="28" x2="150" y2="28" stroke="#0b0b10" stroke-width="3"/><line x1="70" y1="38" x2="78" y2="18" stroke="#0b0b10" stroke-width="2"/><line x1="78" y1="38" x2="86" y2="18" stroke="#0b0b10" stroke-width="2"/>`,
+ mix:`<rect x="50" y="8" width="60" height="40" fill="#fff" stroke="#6B3FA0" stroke-width="2.5"/><text x="80" y="33" font-size="13" font-weight="700" text-anchor="middle" fill="#6B3FA0">MIX</text><line x1="10" y1="28" x2="50" y2="28" stroke="#0b0b10" stroke-width="2"/><line x1="110" y1="28" x2="150" y2="28" stroke="#0b0b10" stroke-width="2"/>`,
+ mic:`<circle cx="60" cy="28" r="13" ${b}/><line x1="47" y1="14" x2="47" y2="42" stroke="#0b0b10" stroke-width="3"/><line x1="73" y1="28" x2="140" y2="28" stroke="#0b0b10" stroke-width="2"/>`};
+ return `<svg class="sym" viewBox="0 0 160 56" role="img" aria-label="Símbolo">${g[k]}</svg>`;}
+function eqCard(type,title,symk,rows,use){return `<div class="eq">${sym(symk)}<span class="ty">${esc(type)}</span><h3>${esc(title)}</h3><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="use">${esc(use)}</div></div>`;}
+function renderCatalogo(){
+ const ampL=AMPS.lowz.map(a=>{const V=Math.sqrt(a.p8*8);return eqCard('Amplificador de baja impedancia',a.n,'amp',[['Potencia a 8 Ω',a.p8+' W'],['Impedancia mínima',a.min+' Ω'],['Tensión de salida (aprox.)',f1(V)+' V'],['Potencia con la carga mínima',f0(V*V/a.min)+' W a '+a.min+' Ω'],['Precio orientativo',eur(a.eur)]],
+  `Para pocos altavoces y cerca. La carga (los altavoces conectados) nunca puede bajar de ${a.min} Ω.`);}).join('');
+ const ampV=AMPS.v100.map(a=>eqCard('Amplificador de línea de 100 V',a.n,'amp100',[['Potencia nominal',a.p+' W'],['Tensión de salida','100 V'],['Impedancia mínima de la línea',f0(10000/a.p)+' Ω (100² ÷ '+a.p+')'],['Suma de tomas admitida con 25 % de margen','hasta '+f0(a.p/1.25)+' W'],['Precio orientativo',eur(a.eur)]],
+  `Para muchos altavoces, varias zonas o mucho cable. Se elige sumando las tomas y multiplicando por 1,25.`)).join('');
+ const spL=SPK.lowz.map(x=>eqCard('Altavoz de baja impedancia',x.n,'spk',[['Impedancia nominal',x.z+' Ω'],['Potencia admisible',x.w+' W'],['Sensibilidad (1 W a 1 m)',x.s+' dB'],['Nivel máximo a 1 m',f1(x.s+10*lg(x.w))+' dB'],['Precio orientativo',eur(x.eur)]],
+  x.id==='C8'?'Caja de uso general para bares y salas pequeñas.':x.id==='C4'?'Caja potente. Ojo: con 4 Ω, dos en paralelo dan 2 Ω y casi ningún amplificador lo admite.':x.id==='T8'?'Empotrable en falso techo. Admite poca potencia: vigila que no se sobrecargue.':'Columna para salas alargadas: dirige el sonido al público. Con 16 Ω admite más altavoces en paralelo.')).join('');
+ const spV=SPK.v100.map(x=>eqCard('Altavoz de línea de 100 V (con transformador)',x.n,'spk100',[['Tomas del transformador',x.taps.map(t=>f1(t)+' W').join(' · ')],['Impedancia en cada toma',x.taps.map(t=>f0(10000/t)+' Ω').join(' · ')],['Sensibilidad (1 W a 1 m)',x.s+' dB'],['Nivel a 1 m con la toma mayor',f1(x.s+10*lg(x.taps[0]))+' dB'],['Precio orientativo',eur(x.eur)]],
+  x.id==='T100'?'Altavoz de techo para aulas, pasillos y despachos.':x.id==='P100'?'Se fija a la pared: zonas sin falso techo.':x.id==='K100'?'Columna para salas grandes, gimnasios o iglesias.':'Bocina para exteriores y zonas con mucho ruido: muy sensible, poca calidad musical.')).join('');
+ const cab=CAB.map(c=>eqCard('Cable de altavoz (manguera 2 hilos)','Manguera 2 × '+f1(c.s)+' mm²','cab',[['Sección de cada hilo',f1(c.s)+' mm²'],['Resistencia de 100 m (ida y vuelta)',f1(Rcab(100,c.s))+' Ω'],['Precio orientativo',eur(c.eur)+' / m']],
+  c.s===1.5?'La más común: líneas de 100 V y tiradas cortas en baja impedancia.':c.s===2.5?'Baja impedancia con tiradas medias.':'Baja impedancia con tiradas largas o mucha potencia.')).join('');
+ const fx=eqCard('Mesa de mezclas',FIX[0].n,'mix',[['Entradas','4 canales (micro y línea)'],['Salida','Nivel de línea hacia el amplificador'],['Precio orientativo',eur(FIX[0].eur)]],'Junta y ajusta las fuentes (micros, música) y entrega una sola señal al amplificador.')+
+  eqCard('Micrófono',FIX[1].n,'mic',[['Tipo','Dinámico (no necesita alimentación)'],['Directividad','Cardioide: capta por delante'],['Conector','XLR balanceado'],['Precio orientativo',eur(FIX[1].eur)]],'Transductor: pasa la voz a señal eléctrica. Cardioide para evitar acoples con los altavoces.');
+ $('#v-catalogo').innerHTML=`<div class="cat"><p class="lead">Todos los equipos que usa el Diseñador de megafonía, con sus datos básicos. Es un catálogo genérico para practicar: los modelos y precios son orientativos, no de un fabricante concreto.</p>
+ <h2>Amplificadores de baja impedancia</h2><p class="lead">Dan su potencia sobre una carga de pocos ohmios. Cuanto más baja la impedancia conectada, más potencia sacan, hasta su mínimo.</p><div class="cards">${ampL}</div>
+ <h2>Amplificadores de línea de 100 V</h2><p class="lead">Dan siempre 100 V a la línea. Cada altavoz toma la potencia que marca su toma.</p><div class="cards">${ampV}</div>
+ <h2>Altavoces y cajas de baja impedancia</h2><p class="lead">Se conectan en serie, en paralelo o en mixto. Su impedancia decide la carga del amplificador.</p><div class="cards">${spL}</div>
+ <h2>Altavoces de línea de 100 V</h2><p class="lead">Llevan un transformador con varias tomas. Todos van en paralelo sobre la línea.</p><div class="cards">${spV}</div>
+ <h2>Cable</h2><p class="lead">El cobre tiene resistencia: R = 2 · L · 0,0172 ÷ S (L en metros, S en mm²).</p><div class="cards">${cab}</div>
+ <h2>Fuentes y mezcla</h2><div class="cards">${fx}</div>
+ <div class="gl"><h3>Qué significa cada dato</h3>
+ <p><b>Potencia a 8 Ω:</b> la potencia que da el amplificador con una carga de 8 Ω.</p>
+ <p><b>Impedancia mínima:</b> la carga más baja que admite el amplificador. Por debajo pide demasiada corriente y se calienta o se avería.</p>
+ <p><b>Impedancia nominal:</b> valor de referencia del altavoz. La real cambia con la frecuencia.</p>
+ <p><b>Potencia admisible:</b> lo que aguanta el altavoz sin dañarse.</p>
+ <p><b>Sensibilidad:</b> nivel en dB que da el altavoz con 1 W a 1 m. Más sensibilidad = más nivel con la misma potencia (+3 dB ≈ el doble de potencia).</p>
+ <p><b>Toma:</b> en 100 V, la potencia que elige el instalador para cada altavoz. Su impedancia es 100² ÷ toma.</p>
+ <p><b>Sección:</b> grosor de cada hilo del cable. Más sección = menos resistencia = menos pérdidas.</p></div></div>`;}
+// ---------- navegación ----------
+const MODS=[['dis','1 · Diseñador de megafonía',true],['cat','2 · Catálogo de equipos',true],['sim','3 · Simbología',false],['mesa','4 · Mesa y conectores',false],['mont','5 · Montaje y medidas',false],['ave','6 · Averías',false]];
+$('#mods').innerHTML=MODS.map(([k,n,on],i)=>`<button data-mod="${k}" ${on?'':'disabled title="Próximamente"'}>${n}${on?'':' · pronto'}</button>`).join('');
+let lastTab='simula';
+function showMod(k){document.querySelectorAll('#mods button').forEach(b=>b.classList.toggle('on',b.dataset.mod===k));
+ if(k==='cat'){$('#sub').style.display='none';renderCatalogo();document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-catalogo'));try{history.replaceState(null,'','#catalogo')}catch(e){}}
+ else{$('#sub').style.display='';showTab(lastTab);}}
+$('#mods').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)showMod(b.dataset.mod);});
+const TABS=[['aprende','Aprende'],['simula','Simula'],['retos','Retos'],['taller','Al taller']];
+$('#sub').innerHTML=TABS.map(([k,n])=>`<button data-tab="${k}">${n}</button>`).join('');
+function showTab(k){lastTab=k;document.querySelectorAll('#mods button').forEach(b=>b.classList.toggle('on',b.dataset.mod==='dis'));$('#sub').style.display='';document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+k));document.querySelectorAll('#sub button').forEach(b=>b.classList.toggle('on',b.dataset.tab===k));if(k==='retos')renderRetos();if(k==='taller')renderTaller();if(k==='simula')rerender();try{history.replaceState(null,'','#'+k)}catch(e){}}
+$('#sub').addEventListener('click',e=>{if(e.target.dataset.tab)showTab(e.target.dataset.tab);});
+load();
+const h0=(location.hash||'').slice(1);if(h0==='catalogo')showMod('cat');else showTab(TABS.some(t=>t[0]===h0)?h0:'simula');
+window.__IMS={calc:()=>calc(),set:x=>{S=x;rerender();},get:()=>JSON.parse(JSON.stringify(S)),material:()=>material(calc())};
+}
+</script>
+</body></html>
