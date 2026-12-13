@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Simulador educativo de lógica de bloques para domótica, previo a programar un LOGO!: el alumno coloca y une bloques Y, O, NO, retardos a la conexión y a la desconexión, relé de impulsos, memoria y umbral analógico, activa las entradas con un clic y ve las salidas y el diagrama de tiempos en directo. Incluye retos con comprobación automática y la traducción del circuito a bloques de LOGO! Soft Comfort. Parecido a un editor de diagramas de funciones FUP o a un entrenador de autómatas.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#0e1116,#e8edf5);--mute:light-dark(#5a6372,#9aa6b8);--line:light-dark(#dfe4ec,#273042);--card:light-dark(#f4f6fa,#151b25);--blue:#0a5cff;--red:#e6261f;--grn:#00a05a;--amb:#ffb400}
+:root{color-scheme:light;--bg:#ffffff;--ink:#0e1116;--mute:#5a6372;--line:#dfe4ec;--card:#f4f6fa;--blue:#0a5cff;--red:#e6261f;--grn:#00a05a;--amb:#ffb400}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -38,26 +38,26 @@ header p{margin:4px 0 0;opacity:.92;max-width:62ch}
 .pg>span{display:block;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 6px 2px}
 .pg>div{display:flex;flex-wrap:wrap;gap:6px}
 .pb{display:flex;align-items:center;gap:8px;text-align:left;width:196px;padding:6px 8px;min-height:52px;background:var(--bg)}
-.pb .ps{flex:none;width:40px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--blue);background:light-dark(#eef4ff,#172338);border:1.5px solid var(--blue)}
+.pb .ps{flex:none;width:40px;height:36px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--blue);background:#eef4ff;border:1.5px solid var(--blue)}
 .pb b{display:block;font-size:14px;line-height:1.2}.pb small{display:block;font-size:12px;color:var(--mute);line-height:1.2;font-family:ui-monospace,Menlo,monospace}
 .pb small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){.pg{flex:1 1 100%}.pb{width:calc(50% - 3px)}}
-.pb.io .ps{color:var(--grn);border-color:var(--grn);background:light-dark(#e9f8f0,#10261c)}.pb.q .ps{color:var(--red);border-color:var(--red);background:light-dark(#fdecec,#2a1414)}
+.pb.io .ps{color:var(--grn);border-color:var(--grn);background:#e9f8f0}.pb.q .ps{color:var(--red);border-color:var(--red);background:#fdecec}
 .tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}.tool button{min-height:40px;padding:6px 12px;font-weight:600}
 .tool button:disabled{opacity:.45;cursor:default}#delsel:not(:disabled){border-color:var(--red);color:var(--red)}
 .meth{margin:6px 0 0;padding-left:20px}.meth li{margin:6px 0}.meth ul{margin:4px 0;padding-left:18px}
 .eqg h2{font-size:22px;margin:18px 0 8px}.eq dl{margin:6px 0 0}.eq dt{font-weight:800;font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em;margin-top:6px}.eq dd{margin:2px 0 0}
 .cvwrap{overflow-x:auto;border-radius:14px}@media(max-width:700px){.cv{min-width:820px}}
-.cv{background:light-dark(#fbfcfe,#10151d);border:1px solid var(--line);border-radius:14px;touch-action:none;width:100%;display:block}
+.cv{background:#fbfcfe;border:1px solid var(--line);border-radius:14px;touch-action:none;width:100%;display:block}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
 .panel h3{font-size:17px;margin-bottom:8px}
 .small{font-size:14px;color:var(--mute)}
 .ctl{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
 .ctl b{min-width:42px}
 .btn1{background:var(--grn)!important;color:#fff!important;border-color:var(--grn)!important}
-.obj{border-color:var(--blue);background:light-dark(#eef4ff,#111d33)}
+.obj{border-color:var(--blue);background:#eef4ff}
 .fb{padding:8px 10px;border-radius:8px;margin-top:8px}
-.ok{background:color-mix(in srgb,var(--grn) 16%,transparent)}.ko{background:color-mix(in srgb,var(--amb) 22%,transparent)}
+.ok{background:rgba(0,160,90,0.16)}.ko{background:rgba(255,180,0,0.22)}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;display:none;z-index:9}
 </style>
@@ -85,7 +85,7 @@ header p{margin:4px 0 0;opacity:.92;max-width:62ch}
 .sym{font-size:30px;font-weight:800;color:var(--blue)}
 .reto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .reto.done{border-color:var(--grn)}
-.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:light-dark(#eef4ff,#1a2740);margin-left:6px;font-weight:600}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;background:#eef4ff;margin-left:6px;font-weight:600}
 </style>
 <section class="view" id="v-aprende"></section>
 <section class="view" id="v-retos"></section>

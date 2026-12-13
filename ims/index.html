@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Simulador educativo para diseñar instalaciones de megafonía: el alumno elige escenario, amplificador y altavoces, los conecta en serie, paralelo o en línea de 100 V y ve al momento la impedancia, la potencia, el nivel en el público y las pérdidas del cable, con un esquema unifilar que se dibuja solo. Incluye teoría breve, retos con el modo calcula tú primero y una hoja para llevar al taller. Parecido a un entrenador o laboratorio virtual de sonido.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#5b6168,#9fb3a8);--line:light-dark(#e3e6e4,#1d3328);--card:light-dark(#f6f8f7,#0d1f16);--acc:#00a862;--mist:light-dark(#eafaf2,#0f2a1d);--red:#d62828;--amb:#d98e04;--grn:#00a862}
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6168;--line:#e3e6e4;--card:#f6f8f7;--acc:#00a862;--mist:#eafaf2;--red:#d62828;--amb:#d98e04;--grn:#00a862}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -81,7 +81,7 @@ nav.mods button[disabled]{cursor:default;opacity:.55}
 .bar i{display:block;height:100%;background:var(--grn)}
 .msgs{list-style:none;padding:0;margin:0}
 .msgs li{padding:8px 10px;border-radius:8px;margin:5px 0;font-size:15px}
-.msgs .r{background:color-mix(in srgb,var(--red) 14%,transparent)}.msgs .a{background:color-mix(in srgb,var(--amb) 16%,transparent)}.msgs .g{background:color-mix(in srgb,var(--grn) 14%,transparent)}
+.msgs .r{background:rgba(214,40,40,0.14)}.msgs .a{background:rgba(217,142,4,0.16)}.msgs .g{background:rgba(0,168,98,0.14)}
 .svgbox{background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto;padding:6px}
 .zt{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}.zt th,.zt td{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 </style>
@@ -112,8 +112,8 @@ nav.mods button[disabled]{cursor:default;opacity:.55}
 .sheet ul{padding-left:20px}
 .soon{opacity:.75}
 .msgs .key{display:block;font-weight:800;letter-spacing:.02em;font-size:13px;margin-bottom:2px}
-.msgs .r .key{color:var(--red)}.msgs .a .key{color:light-dark(#9a6200,#f0b23c)}
-.msgs .i{background:light-dark(#eef3fb,#13223a);border-left:4px solid #3d6fb6}
+.msgs .r .key{color:var(--red)}.msgs .a .key{color:#9a6200}
+.msgs .i{background:#eef3fb;border-left:4px solid #3d6fb6}
 .cat{padding-top:18px}.cat h2{font-size:24px;margin:22px 0 4px}.cat .lead{color:var(--mute);margin:0 0 10px;max-width:80ch}
 .eq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .eq h3{font-size:18px}.eq .ty{font-size:13px;color:var(--mute)}
@@ -390,11 +390,11 @@ function renderRetos(){
 }
 $('#v-retos').addEventListener('click',e=>{const d=e.target.dataset;
  if(d.chk){const r=RETOS.find(x=>x.id===d.chk),v=parseFloat(String($('#p-'+r.id).value).replace(',','.')),fb=$('#f-'+r.id);
-  fb.innerHTML=isNaN(v)?`<div class="fb" style="background:var(--mist)">Escribe un número.</div>`:Math.abs(v-r.a)<=r.tol?`<div class="fb msgs g" style="background:color-mix(in srgb,var(--grn) 14%,transparent)">Correcto: ${f1(r.a)}. Ahora cárgalo en el simulador.</div>`:`<div class="fb" style="background:color-mix(in srgb,var(--amb) 16%,transparent)">Todavía no. Pista: ${esc(r.hint)}</div>`;}
+  fb.innerHTML=isNaN(v)?`<div class="fb" style="background:var(--mist)">Escribe un número.</div>`:Math.abs(v-r.a)<=r.tol?`<div class="fb msgs g" style="background:rgba(0,168,98,0.14)">Correcto: ${f1(r.a)}. Ahora cárgalo en el simulador.</div>`:`<div class="fb" style="background:rgba(217,142,4,0.16)">Todavía no. Pista: ${esc(r.hint)}</div>`;}
  if(d.go){const r=RETOS.find(x=>x.id===d.go);push();S=r.pre();reto=r.id;showTab('simula');rerender();}});
 function renderObjective(o){const box=$('#objective');if(!reto){box.style.display='none';return;}const r=RETOS.find(x=>x.id===reto);
  box.style.display='block';box.innerHTML=`<h3>Reto: ${r.t}</h3><p style="margin:6px 0">${r.txt}</p><div class="row"><button id="rchk" style="background:var(--acc);color:#fff;border-color:var(--acc)">Comprobar</button><button id="rout">Salir del reto</button></div><div id="rfb"></div>`;
- $('#rchk').onclick=()=>{const oo=calc();const ok=r.ok(oo);$('#rfb').innerHTML=ok?`<div class="fb" style="background:color-mix(in srgb,var(--grn) 18%,transparent)"><b>¡Reto superado!</b> Lleva este diseño al taller desde la pestaña «Al taller».</div>`:`<div class="fb" style="background:color-mix(in srgb,var(--amb) 18%,transparent)">Todavía no: ${esc(r.why(oo))}</div>`;if(ok){done[r.id]=true;save();renderRetos();}};
+ $('#rchk').onclick=()=>{const oo=calc();const ok=r.ok(oo);$('#rfb').innerHTML=ok?`<div class="fb" style="background:rgba(0,168,98,0.18)"><b>¡Reto superado!</b> Lleva este diseño al taller desde la pestaña «Al taller».</div>`:`<div class="fb" style="background:rgba(217,142,4,0.18)">Todavía no: ${esc(r.why(oo))}</div>`;if(ok){done[r.id]=true;save();renderRetos();}};
  $('#rout').onclick=()=>{reto=null;renderResults();};}
 // ---------- al taller ----------
 function material(o){const it=[];
