@@ -216,7 +216,7 @@ function draw(o){
   <rect x="90" y="${yc-22}" width="56" height="44" fill="#fff" stroke="#6B3FA0" stroke-width="2.5"/><text x="118" y="${yc+5}" font-size="13" font-weight="700" text-anchor="middle" fill="#6B3FA0">MIX</text>
   <line x1="146" y1="${yc}" x2="176" y2="${yc}" stroke="#0b0b10" stroke-width="2"/>
   <path d="M176 ${yc-24} L216 ${yc} L176 ${yc+24} Z" fill="#fff" stroke="#0b0b10" stroke-width="2.5"/>
-  <text x="196" y="${yc+42}" font-size="11" text-anchor="middle">${esc(o.amp?o.amp.n.replace(/Amplificador( de línea)? /,''):'')}</text><text x="196" y="${yc+56}" font-size="11" text-anchor="middle" fill="#5b6168">${S.mode==='lowz'?esc(o.amp.p8+' W a 8 Ω · mín. '+o.amp.min+' Ω'):esc(o.amp.p+' W · 100 V')}</text>`;
+  <text x="196" y="${yc+42}" font-size="11" text-anchor="middle">${esc(o.amp?o.amp.n.replace(/Amplificador( de línea)? /,''):'')}</text><text x="196" y="${yc+56}" font-size="11" text-anchor="middle" fill="#5b6168">${S.mode==='lowz'?esc(o.amp.p8+' W · carga mín. '+o.amp.min+' Ω'):esc(o.amp.p+' W · 100 V')}</text>`;
  if(S.mode==='lowz'){
   const br=S.lowz.branches, maxn=Math.max(1,...br.map(b=>b.length));
   H=Math.max(190,br.length*62+90); const yc=H/2+8; W=Math.max(560,300+maxn*78+170);
@@ -275,7 +275,7 @@ function renderTop(){
  $('#scen').innerHTML=Object.entries(SC).map(([k,v])=>`<option value="${k}"${k===S.scen?' selected':''}>${v.n}</option>`).join('');
  $('#scenTip').textContent=SC[S.scen].tip;
  document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
- $('#amp').innerHTML=opts(AMPS[S.mode],S.amp,a=>S.mode==='lowz'?`${a.n} · ${a.p8} W a 8 Ω · mín. ${a.min} Ω · ${eur(a.eur)}`:`${a.n} · ${a.p} W · ${eur(a.eur)}`);
+ $('#amp').innerHTML=opts(AMPS[S.mode],S.amp,a=>S.mode==='lowz'?`${a.n} · ${a.p8} W · carga mínima ${a.min} Ω · ${eur(a.eur)}`:`${a.n} · ${a.p} W · ${eur(a.eur)}`);
 }
 function kpi(cls,big,lab,pct){return `<div class="kpi ${cls||''}"><b>${big}</b><span>${lab}</span>${pct!=null?`<div class="bar"><i style="width:${Math.min(100,Math.max(2,pct))}%;background:${cls==='r'?'var(--red)':cls==='a'?'var(--amb)':'var(--grn)'}"></i></div>`:''}</div>`;}
 function renderResults(){
@@ -284,7 +284,7 @@ function renderResults(){
  if(S.mode==='v100'&&o.n){k+=kpi(o.ast,f0(o.tot)+' W','Suma de tomas');k+=kpi(o.ast,f1(o.need)+' W','Necesario con +25 % · amplificador '+o.amp.p+' W',o.need/o.amp.p*100);const w=o.zones.filter(z=>z.n).sort((a,b)=>(a.spl-a.ruido)-(b.spl-b.ruido))[0];if(w)k+=kpi(w.st,f1(w.spl)+' dB','Zona más justa: '+w.name+' (ruido '+w.ruido+')',(w.spl-w.ruido)/25*100);const ml=Math.max(...o.zones.map(z=>z.loss));k+=kpi(ml<3?'g':'a',f1(ml)+' %','Mayor pérdida en cable',ml);}
  $('#kpis').innerHTML=k;
  $('#msgs').innerHTML=o.msgs.map(([c,t,k])=>`<li class="${c}">${(c==='a'||c==='r')&&k?`<span class="key">${esc(k)}</span>`:''}${esc(t)}</li>`).join('');
- $('#ztable').innerHTML=S.mode==='v100'&&o.n?`<div class="scroll"><table class="zt"><tr><th>Zona</th><th>Tomas</th><th>Z de la línea</th><th>Cable</th><th>Pérdida</th><th>Nivel</th></tr>${o.zones.map(z=>`<tr><td>${esc(z.name)}</td><td>${f1(z.P)} W</td><td>${z.Z?f0(z.Z)+' Ω':'—'}</td><td>${f1(z.Rc)} Ω</td><td>${f1(z.loss)} %</td><td>${z.spl!=null?f1(z.spl)+' dB':'—'}</td></tr>`).join('')}</table></div>`:'';
+ $('#ztable').innerHTML=S.mode==='v100'&&o.n?`<div class="scroll"><table class="zt"><tr><th>Zona</th><th>Tomas</th><th>Cable</th><th>Pérdida</th><th>Nivel</th></tr>${o.zones.map(z=>`<tr><td>${esc(z.name)}</td><td>${f1(z.P)} W</td><td>${f1(z.Rc)} Ω</td><td>${f1(z.loss)} %</td><td>${z.spl!=null?f1(z.spl)+' dB':'—'}</td></tr>`).join('')}</table></div>`:'';
  draw(o); renderObjective(o); save(); return o;
 }
 function rerender(){renderTop();renderBuild();renderResults();}
@@ -375,7 +375,7 @@ const RETOS=[
   pre:()=>{const s=fresh('bar');s.amp='B40';s.lowz.branches=[['C8'],['C8']];s.lowz.zone.m=40;return s;},
   ok:o=>S.mode==='lowz'&&o.n===2&&Math.abs(o.Z-4)<.05&&S.lowz.zone.m>=40&&o.loss<10,why:o=>Math.abs(o.Z-4)>.05||o.n!==2?'No cambies las cajas ni su conexión en paralelo.':S.lowz.zone.m<40?'Los 40 m no se pueden acortar.':'El cable sigue perdiendo demasiado: prueba otra sección.'},
  {id:'R11',t:'El colegio completo',lvl:'difícil',txt:'Diseña el colegio entero en 100 V: las tres zonas con altavoces, que en cada zona se entienda (10 dB sobre el ruido), que ningún cable pierda el 3 % o más y que el amplificador cumpla con su margen del 25 %.',
-  q:'Una zona con 60 W de tomas, ¿qué impedancia tiene su línea (Ω)? (sin decimales)',a:167,tol:1,hint:'Z = 100² ÷ P = 10 000 ÷ 60.',
+  q:'Una zona tiene 10 altavoces de techo con la toma de 6 W. ¿Cuántos vatios suma esa zona (W)?',a:60,tol:.5,hint:'Suma de tomas: 10 × 6.',
   pre:()=>{const s=fresh('colegio');s.amp='L120';return s;},
   ok:o=>S.mode==='v100'&&o.ast==='g'&&o.zones.length>=3&&o.zones.every(z=>z.n>0&&z.st==='g'&&z.loss<3),why:o=>S.mode!=='v100'?'Tiene que ser línea de 100 V.':o.ast!=='g'?'El amplificador no cumple el 25 % de margen.':o.zones.some(z=>!z.n)?'Hay zonas sin altavoces.':o.zones.some(z=>z.st!=='g')?'Alguna zona no supera el ruido en 10 dB.':'Algún cable pierde el 3 % o más.'},
  {id:'R12',t:'El presupuesto del aula',lvl:'difícil',txt:'El centro solo tiene 420 € (sin IVA) para el aula, contando mesa y micrófono. Diséñala en baja impedancia: impedancia segura, ningún altavoz sobrecargado y nivel claro sobre el ruido. Mira el presupuesto en «Al taller».',
@@ -427,13 +427,13 @@ function sym(k){const b='stroke="#0b0b10" stroke-width="2" fill="#fff"';
  return `<svg class="sym" viewBox="0 0 160 56" role="img" aria-label="Símbolo">${g[k]}</svg>`;}
 function eqCard(type,title,symk,rows,use){return `<div class="eq">${sym(symk)}<span class="ty">${esc(type)}</span><h3>${esc(title)}</h3><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="use">${esc(use)}</div></div>`;}
 function renderCatalogo(){
- const ampL=AMPS.lowz.map(a=>{const V=Math.sqrt(a.p8*8);return eqCard('Amplificador de baja impedancia',a.n,'amp',[['Potencia a 8 Ω',a.p8+' W'],['Impedancia mínima',a.min+' Ω'],['Tensión de salida (aprox.)',f1(V)+' V'],['Potencia con la carga mínima',f0(V*V/a.min)+' W a '+a.min+' Ω'],['Precio orientativo',eur(a.eur)]],
+ const ampL=AMPS.lowz.map(a=>{const V=Math.sqrt(a.p8*8);return eqCard('Amplificador de baja impedancia',a.n,'amp',[['Potencia de referencia',a.p8+' W'],['Carga mínima (impedancia total más baja de los altavoces)',a.min+' Ω'],['Potencia máxima (conectando justo la carga mínima)',f0(V*V/a.min)+' W'],['Precio orientativo',eur(a.eur)]],
   `Para pocos altavoces y cerca. La carga (los altavoces conectados) nunca puede bajar de ${a.min} Ω.`);}).join('');
- const ampV=AMPS.v100.map(a=>eqCard('Amplificador de línea de 100 V',a.n,'amp100',[['Potencia nominal',a.p+' W'],['Tensión de salida','100 V'],['Impedancia mínima de la línea',f0(10000/a.p)+' Ω (100² ÷ '+a.p+')'],['Suma de tomas admitida con 25 % de margen','hasta '+f0(a.p/1.25)+' W'],['Precio orientativo',eur(a.eur)]],
+ const ampV=AMPS.v100.map(a=>eqCard('Amplificador de línea de 100 V',a.n,'amp100',[['Potencia nominal',a.p+' W'],['Tensión de salida','100 V'],['Suma de tomas admitida con 25 % de margen','hasta '+f0(a.p/1.25)+' W'],['Precio orientativo',eur(a.eur)]],
   `Para muchos altavoces, varias zonas o mucho cable. Se elige sumando las tomas y multiplicando por 1,25.`)).join('');
  const spL=SPK.lowz.map(x=>eqCard('Altavoz de baja impedancia',x.n,'spk',[['Impedancia nominal',x.z+' Ω'],['Potencia admisible',x.w+' W'],['Sensibilidad (1 W a 1 m)',x.s+' dB'],['Nivel máximo a 1 m',f1(x.s+10*lg(x.w))+' dB'],['Precio orientativo',eur(x.eur)]],
   x.id==='C8'?'Caja de uso general para bares y salas pequeñas.':x.id==='C4'?'Caja potente. Ojo: con 4 Ω, dos en paralelo dan 2 Ω y casi ningún amplificador lo admite.':x.id==='T8'?'Empotrable en falso techo. Admite poca potencia: vigila que no se sobrecargue.':'Columna para salas alargadas: dirige el sonido al público. Con 16 Ω admite más altavoces en paralelo.')).join('');
- const spV=SPK.v100.map(x=>eqCard('Altavoz de línea de 100 V (con transformador)',x.n,'spk100',[['Tomas del transformador',x.taps.map(t=>f1(t)+' W').join(' · ')],['Impedancia en cada toma',x.taps.map(t=>f0(10000/t)+' Ω').join(' · ')],['Sensibilidad (1 W a 1 m)',x.s+' dB'],['Nivel a 1 m con la toma mayor',f1(x.s+10*lg(x.taps[0]))+' dB'],['Precio orientativo',eur(x.eur)]],
+ const spV=SPK.v100.map(x=>eqCard('Altavoz de línea de 100 V (con transformador)',x.n,'spk100',[['Tomas del transformador',x.taps.map(t=>f1(t)+' W').join(' · ')],['Sensibilidad (1 W a 1 m)',x.s+' dB'],['Nivel a 1 m con la toma mayor',f1(x.s+10*lg(x.taps[0]))+' dB'],['Precio orientativo',eur(x.eur)]],
   x.id==='T100'?'Altavoz de techo para aulas, pasillos y despachos.':x.id==='P100'?'Se fija a la pared: zonas sin falso techo.':x.id==='K100'?'Columna para salas grandes, gimnasios o iglesias.':'Bocina para exteriores y zonas con mucho ruido: muy sensible, poca calidad musical.')).join('');
  const cab=CAB.map(c=>eqCard('Cable de altavoz (manguera 2 hilos)','Manguera 2 × '+f1(c.s)+' mm²','cab',[['Sección de cada hilo',f1(c.s)+' mm²'],['Resistencia de 100 m (ida y vuelta)',f1(Rcab(100,c.s))+' Ω'],['Precio orientativo',eur(c.eur)+' / m']],
   c.s===1.5?'La más común: líneas de 100 V y tiradas cortas en baja impedancia.':c.s===2.5?'Baja impedancia con tiradas medias.':'Baja impedancia con tiradas largas o mucha potencia.')).join('');
@@ -447,12 +447,12 @@ function renderCatalogo(){
  <h2>Cable</h2><p class="lead">El cobre tiene resistencia: R = 2 · L · 0,0172 ÷ S (L en metros, S en mm²).</p><div class="cards">${cab}</div>
  <h2>Fuentes y mezcla</h2><div class="cards">${fx}</div>
  <div class="gl"><h3>Qué significa cada dato</h3>
- <p><b>Potencia a 8 Ω:</b> la potencia que da el amplificador con una carga de 8 Ω.</p>
- <p><b>Impedancia mínima:</b> la carga más baja que admite el amplificador. Por debajo pide demasiada corriente y se calienta o se avería.</p>
+ <p><b>Carga mínima:</b> es el único dato de impedancia del amplificador que usas al diseñar. La impedancia total de los altavoces que conectas (serie, paralelo o mixto) nunca puede bajar de este valor: por debajo pide demasiada corriente y se calienta o se avería.</p>
+ <p><b>Potencia de referencia:</b> la potencia con la que se conoce el amplificador. Cuanto más baja es la carga conectada, más potencia da, hasta su potencia máxima, que alcanza justo con la carga mínima.</p>
  <p><b>Impedancia nominal:</b> valor de referencia del altavoz. La real cambia con la frecuencia.</p>
  <p><b>Potencia admisible:</b> lo que aguanta el altavoz sin dañarse.</p>
  <p><b>Sensibilidad:</b> nivel en dB que da el altavoz con 1 W a 1 m. Más sensibilidad = más nivel con la misma potencia (+3 dB ≈ el doble de potencia).</p>
- <p><b>Toma:</b> en 100 V, la potencia que elige el instalador para cada altavoz. Su impedancia es 100² ÷ toma.</p>
+ <p><b>Toma:</b> en 100 V, la potencia que elige el instalador para cada altavoz. En 100 V se diseña con vatios, no con ohmios: se suman las tomas y el amplificador debe dar esa suma más un 25 %.</p>
  <p><b>Sección:</b> grosor de cada hilo del cable. Más sección = menos resistencia = menos pérdidas.</p></div></div>`;}
 // ---------- navegación ----------
 const MODS=[['dis','1 · Diseñador de megafonía',true],['cat','2 · Catálogo de equipos',true],['sim','3 · Simbología',false],['mesa','4 · Mesa y conectores',false],['mont','5 · Montaje y medidas',false],['ave','6 · Averías',false]];
