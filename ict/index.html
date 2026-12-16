@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de niveles ICT · TDT</title>
+<meta name="claude:search" content="Simulador educativo de ICT: el alumno diseña la red de distribución de TDT de un edificio (cabecera, cable, derivadores, PAU y tomas) y ve el nivel en cada toma frente al margen de 47 a 70 dBµV. Incluye fichas de equipos, método de cálculo y 20 retos.">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6168;--line:#e1e5ea;--card:#f5f7fa;--acc:#1f5fbf;--mist:#e9f0fb;--red:#d62828;--amb:#d98e04;--grn:#00a862}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid #c9d1db;background:var(--bg);border-radius:10px;padding:8px 14px;min-height:42px}
+button:hover{border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input{border:1px solid #c9d1db;background:var(--bg);border-radius:8px;padding:7px 9px;min-height:40px}
+input[type=number]{width:80px}
+button[disabled],select[disabled],input[disabled]{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.top{background:var(--acc);color:#fff}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:12px}
+header.top h1{font-size:clamp(26px,4vw,40px)}
+header.top p{margin:4px 0 0;opacity:.92;max-width:62ch}
+header .ver{font-size:13px;background:#ffffff;color:var(--acc);border-radius:999px;padding:2px 8px;margin-left:8px;vertical-align:middle;font-weight:700}
+nav.mods{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:0 18px}
+nav.mods button{flex:none;background:transparent;color:#fff;border:0;border-bottom:3px solid transparent;border-radius:0;opacity:.8}
+nav.mods button.on{opacity:1;border-bottom-color:#fff;font-weight:700}
+.view{display:none;padding:18px 0 40px}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.panel h3{font-size:17px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0}
+.row label{font-size:14px;color:var(--mute);flex:1}
+.seg{display:flex;border:1px solid #c9d1db;border-radius:10px;overflow:hidden}
+.seg button{border:0;border-radius:0;flex:1;min-height:38px}
+.seg button.on{background:var(--acc);color:#fff}
+.small{font-size:14px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border-radius:12px;padding:10px 12px;border:1px solid var(--line);background:var(--bg)}
+.kpi b{display:block;font-size:24px;line-height:1.15}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi.g{border-left:6px solid var(--grn)}.kpi.a{border-left:6px solid var(--amb)}.kpi.r{border-left:6px solid var(--red)}
+.msgs div{border-radius:10px;padding:8px 12px;margin:6px 0;font-weight:700;font-size:14px}
+.msgs .r{background:#fde8e8;color:#a61b1b;border:1px solid #f3b4b4}
+.msgs .a{background:#fff4dc;color:#8a5a00;border:1px solid #f0d48a}
+.msgs .g{background:#e3f7ee;color:#00703f;border:1px solid #9fdcbf}
+.svgbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:560px}
+.svgbox g.pl{cursor:pointer}
+div.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+p.intro{max-width:900px;margin:0 0 14px}
+.help{font-size:14px;background:var(--mist);border-radius:8px;padding:8px 10px;margin:8px 0 0}
+.scroll{overflow-x:auto}
+.mini{min-height:36px;padding:5px 10px;font-size:14px}
+table.calc{width:100%;border-collapse:collapse;font-size:14px;background:var(--bg)}
+table.calc th,table.calc td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+table.calc th{background:var(--mist)}
+table.calc td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.calc tr.tot td{font-weight:700;background:var(--card)}
+.dots{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:6px}
+.eqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.eq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.eq svg{width:100%;height:80px;display:block;margin-bottom:6px}
+.eq .ty{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.04em}
+.eq h3{font-size:18px;margin:2px 0 6px}
+.eq dl{font-size:14px;margin:6px 0}
+.eq dt{color:var(--mute);font-size:13px;margin-top:5px}.eq dd{margin:0;font-weight:600}
+.eq .use{font-size:14px;border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.met{max-width:860px}
+.met h2{font-size:24px;margin:18px 0 8px}
+.met ol li,.met ul li{margin:4px 0}
+.formula{background:var(--mist);border-left:5px solid var(--acc);border-radius:8px;padding:10px 14px;font-weight:700;margin:10px 0}
+.reto{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.reto.done{border-color:var(--grn);background:#f0faf5}
+.reto h3{font-size:17px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--mist);color:var(--acc)}
+.tag.ok{background:var(--grn);color:#fff}
+.reto p{margin:6px 0}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.fb{font-size:14px;margin-top:6px;font-weight:600}
+.fb.ok{color:#00703f}.fb.ko{color:#a61b1b}
+.prog{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--grn)}
+#objective{border-color:var(--acc);background:var(--mist);display:none}
+.derrow{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:4px 0;font-size:14px}
+.win{position:relative;height:16px;background:#fde8e8;border-radius:8px;margin:8px 0 2px}
+.win i{position:absolute;top:0;bottom:0;background:#bfe9d4;border-radius:8px}
+.leg{list-style:none;padding:0;margin:6px 0;font-size:14px}.leg li{display:flex;gap:8px;align-items:flex-start;margin:4px 0}.sw{flex:none;width:16px;height:16px;border-radius:4px;border:1px solid #9fdcbf;margin-top:3px}
+.win b{position:absolute;top:-4px;width:4px;height:24px;background:var(--ink);border-radius:2px}
+</style></head><body>
+<header class="top"><div class="wrap"><div><h1>Simulador de niveles ICT <span class="ver">v0.1 · TDT</span></h1><p>Diseña la red de TDT de un edificio y comprueba que todas las tomas reciben entre 47 y 70 dBµV.</p></div>
+<label style="display:flex;gap:8px;align-items:center;color:#fff">Alumno <input id="alumno" placeholder="Tu nombre" style="color:var(--ink);width:170px"></label></div>
+<nav class="mods" id="mods"><button data-v="equipos">Equipos</button><button data-v="metodo">Método</button><button data-v="vertical">Vertical</button><button data-v="horizontal">Horizontal</button><button data-v="disena" class="on">Red completa</button><button data-v="compon">Compón</button><button data-v="retos">Retos</button></nav></header>
+<main class="wrap">
+<section class="view" id="v-equipos"></section>
+<section class="view" id="v-metodo"></section>
+<section class="view on" id="v-disena">
+<p class="intro"><b>Red completa</b>: pérdidas en vertical y en horizontal juntas, desde la cabecera hasta cada toma del edificio.</p>
+<div class="grid">
+<div>
+ <div class="tools"><button id="undo">Deshacer</button><button id="reset">Empezar de cero</button></div>
+ <div class="panel"><h3>1 · Edificio</h3>
+  <div class="row"><label for="plantas">Plantas con viviendas</label><select id="plantas"></select></div>
+  <div class="row"><label>Viviendas por planta</label><div class="seg" id="viv"><button data-n="2">2</button><button data-n="4">4</button></div></div>
+ </div>
+ <div class="panel"><h3>2 · Cabecera</h3>
+  <div class="row"><label for="cab">Nivel de salida (dBµV)</label><input type="number" id="cab" min="70" max="125" step="0.5"></div>
+  <input type="range" id="cabR" min="70" max="125" step="0.5" style="width:100%" aria-label="Nivel de salida de la cabecera">
+  <div id="winbox"></div>
+ </div>
+ <div class="panel"><h3>3 · Cables (metros)</h3>
+  <div class="row"><label for="Lc">Cabecera → primer derivador</label><input type="number" id="Lc" min="1" max="60" step="1"></div>
+  <div class="row"><label for="Lp">Entre plantas</label><input type="number" id="Lp" min="1" max="10" step="0.5"></div>
+  <div class="row"><label for="Lv">Derivador → PAU</label><input type="number" id="Lv" min="1" max="60" step="1"></div>
+  <div class="row"><label for="Li">PAU → toma más lejana</label><input type="number" id="Li" min="1" max="40" step="1"></div>
+  <p class="small">Coaxial tipo T100: 0,12 dB/m a 470 MHz y 0,15 dB/m a 694 MHz (valores de ejemplo).</p><div id="hcable"></div>
+ </div>
+ <div class="panel"><h3>4 · Derivadores por planta</h3><div id="ders"></div><p class="small">Entre paréntesis: pérdida de derivación / pérdida de paso. Primero la planta más alta, la más cercana a la cabecera.</p><div id="hder"></div></div>
+ <div class="panel"><h3>5 · PAU y final de bajante</h3>
+  <div class="row"><label for="pau">PAU</label><select id="pau"></select></div>
+  <div class="row"><label for="carga">Carga de 75 Ω al final</label><input type="checkbox" id="carga" style="width:22px;height:22px;min-height:0"></div><div id="hpau2"></div>
+ </div>
+</div>
+<div>
+ <div class="panel" id="objective"></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="msgs" id="msgs"></div>
+ <div class="svgbox" id="svg"></div>
+ <div class="panel" style="margin-top:12px" id="detail"></div>
+</div></div>
+</section>
+<section class="view" id="v-compon"></section><section class="view" id="v-vertical"></section><section class="view" id="v-horizontal"></section><section class="view" id="v-retos"></section>
+</main>
+<script>
+// ===== Motor de cálculo ICT · TDT =====
+const FREQ=[{id:'lo',mhz:470},{id:'hi',mhz:694}];
+const CABLE={lo:0.12,hi:0.15}; // dB/m, coaxial tipo T100 (valores de ejemplo)
+const DER=[
+ {id:'D2-12',out:2,d:12,p:3.5},{id:'D2-16',out:2,d:16,p:2},{id:'D2-20',out:2,d:20,p:1.5},{id:'D2-24',out:2,d:24,p:1},
+ {id:'D4-14',out:4,d:14,p:4},{id:'D4-18',out:4,d:18,p:2.5},{id:'D4-22',out:4,d:22,p:1.8},{id:'D4-26',out:4,d:26,p:1.2}];
+const PAU=[{id:'PAU-2',n:'PAU con 2 salidas',l:4.5},{id:'PAU-4',n:'PAU con 4 salidas',l:8}];
+const MAXPL=5, TOMA=1, MIN=47, MAX=70, MARG=3, CABMAX=115;
+const der=id=>DER.find(x=>x.id===id), pau=id=>PAU.find(x=>x.id===id);
+const r1=x=>Math.round(x*100)/100;
+const dc=x=>String(r1(x)).replace('.',',');
+function fresh(){return{plantas:4,viv:4,cab:92,Lc:10,Lp:3,Lv:12,Li:10,pau:'PAU-2',carga:true,der:['D4-26','D4-22','D4-18','D4-14']};}
+function fixDer(S){S.plantas=Math.min(MAXPL,Math.max(1,S.plantas|0||1));const fam=DER.filter(d=>d.out===S.viv);S.der=S.der.slice(0,S.plantas);
+ while(S.der.length<S.plantas)S.der.push(S.der[S.der.length-1]||fam[fam.length-1].id);
+ S.der=S.der.map(id=>{const d=der(id);if(d&&d.out===S.viv)return id;const o=DER.filter(x=>x.out===(d?d.out:0));const i=d?o.indexOf(d):fam.length-1;return fam[Math.max(0,i)].id;});return S;}
+function steps(S,k,f){ // k: 0 = planta más alta (la más cercana a la cabecera)
+ const c=CABLE[f],rows=[];const Lb=S.Lc+k*S.Lp;
+ rows.push(['Cable cabecera → derivador ('+Lb+' m × '+dc(c)+' dB/m)',r1(Lb*c)]);
+ let pas=0;for(let j=0;j<k;j++)pas+=der(S.der[j]).p;
+ rows.push([k?'Paso por '+k+' derivador'+(k>1?'es':'')+' anterior'+(k>1?'es':''):'Paso por derivadores anteriores (ninguno)',r1(pas)]);
+ rows.push(['Derivación en '+S.der[k],der(S.der[k]).d]);
+ rows.push(['Cable derivador → PAU ('+S.Lv+' m)',r1(S.Lv*c)]);
+ rows.push([pau(S.pau).n,pau(S.pau).l]);
+ rows.push(['Cable PAU → toma ('+S.Li+' m)',r1(S.Li*c)]);
+ rows.push(['Toma de usuario',TOMA]);
+ const L=r1(rows.reduce((a,r)=>a+r[1],0));return{rows,L,N:r1(S.cab-L)};}
+function state(n){return n<MIN||n>MAX?'r':(n<MIN+MARG||n>MAX-MARG)?'a':'g';}
+function msg(n){return n<MIN?'SEÑAL BAJA: MENOS PÉRDIDA EN EL DERIVADOR O SUBE LA CABECERA':n>MAX?'SEÑAL ALTA: MÁS PÉRDIDA EN EL DERIVADOR O BAJA LA CABECERA':n<MIN+MARG?'JUSTA POR ABAJO: DEJA MÁS MARGEN':n>MAX-MARG?'JUSTA POR ARRIBA: DEJA MÁS MARGEN':'';}
+function calc(S){const pl=[];let Lmax=-1e9,Lmin=1e9,worst=null,best=null;
+ for(let k=0;k<S.plantas;k++){const f={};for(const q of FREQ){f[q.id]=steps(S,k,q.id);
+   if(f[q.id].L>Lmax){Lmax=f[q.id].L;worst={k,f:q.id}}if(f[q.id].L<Lmin){Lmin=f[q.id].L;best={k,f:q.id}}}
+  const ns=[f.lo.N,f.hi.N];const st=ns.some(n=>state(n)==='r')?'r':ns.some(n=>state(n)==='a')?'a':'g';
+  const bad=ns.find(n=>state(n)==='r')??ns.find(n=>state(n)==='a');
+  pl.push({k,num:S.plantas-k,f,st,msg:bad!=null?msg(bad):''});}
+ const soMin=r1(MIN+Lmax),soMax=r1(MAX+Lmin);const g=[];
+ if(!S.carga)g.push(['r','FALTA LA CARGA DE 75 Ω AL FINAL DE LA BAJANTE: REFLEXIONES']);
+ if(soMin>soMax)g.push(['r','LA RED NO TIENE VENTANA: IGUALA LAS PÉRDIDAS ENTRE PLANTAS']);
+ if(S.cab>CABMAX)g.push(['a','CABECERA FORZADA (MÁS DE '+CABMAX+' dBµV): RIESGO DE INTERMODULACIÓN']);
+ const all=pl.every(p=>p.st==='g'),noRed=pl.every(p=>p.st!=='r');
+ const ok=all&&S.carga&&S.cab<=CABMAX;
+ return{pl,Lmax,Lmin,worst,best,soMin,soMax,g,all,noRed,ok};}
+
+// ----- Módulo vertical: solo la bajante -----
+function freshV(){return{cab:95,plantas:4,viv:4,Lc:10,Lp:3,der:['D4-26','D4-22','D4-18','D4-14']};}
+function calcV(V){fixDer(V);const pl=[];let pas=0;
+ for(let k=0;k<V.plantas;k++){const Lb=V.Lc+k*V.Lp,d=der(V.der[k]),r={k,num:V.plantas-k,Lb,pas:r1(pas),d:d.d,p:d.p,ent:{},sal:{},cab:{}};
+  for(const q of FREQ){r.cab[q.id]=r1(Lb*CABLE[q.id]);r.ent[q.id]=r1(V.cab-Lb*CABLE[q.id]-pas);r.sal[q.id]=r1(r.ent[q.id]-d.d);}
+  pl.push(r);pas+=d.p;}
+ const all=pl.flatMap(r=>[r.sal.lo,r.sal.hi]);const spread=r1(Math.max(...all)-Math.min(...all));
+ return{pl,spread,max:Math.max(...all),min:Math.min(...all)};}
+// ----- Módulo horizontal: de la salida del derivador a las tomas -----
+const ROOMS=['Salón','Dormitorio 1','Dormitorio 2','Estudio'];
+function freshH(){return{inp:72,Lv:12,pau:'PAU-2',m:[8,14,11,16]};}
+function stepsH(H,i,f){const c=CABLE[f],rows=[];
+ rows.push(['Cable derivador → PAU ('+H.Lv+' m × '+dc(c)+' dB/m)',r1(H.Lv*c)]);
+ rows.push([pau(H.pau).n+' (reparto hacia las tomas)',pau(H.pau).l]);
+ rows.push(['Cable PAU → toma ('+H.m[i]+' m × '+dc(c)+' dB/m)',r1(H.m[i]*c)]);
+ rows.push(['Toma de usuario',TOMA]);
+ const L=r1(rows.reduce((a,r)=>a+r[1],0));return{rows,L,N:r1(H.inp-L)};}
+function calcH(H){const n=pau(H.pau).id==='PAU-4'?4:2;const t=[];
+ for(let i=0;i<n;i++){const f={lo:stepsH(H,i,'lo'),hi:stepsH(H,i,'hi')};const ns=[f.lo.N,f.hi.N];
+  const st=ns.some(x=>state(x)==='r')?'r':ns.some(x=>state(x)==='a')?'a':'g';const bad=ns.find(x=>state(x)==='r')??ns.find(x=>state(x)==='a');
+  t.push({i,room:ROOMS[i],f,st,msg:bad==null?'':bad<MIN?'SEÑAL BAJA: ACORTA EL CABLE O SUBE LA SEÑAL QUE LLEGA DEL DERIVADOR':bad>MAX?'SEÑAL ALTA: BAJA LA SEÑAL QUE LLEGA DEL DERIVADOR':bad<MIN+MARG?'JUSTA POR ABAJO: DEJA MÁS MARGEN':'JUSTA POR ARRIBA: DEJA MÁS MARGEN'});}
+ return{t,n};}
+// ----- Módulo componer: árbol libre de elementos -----
+const REP={2:4,3:6,4:8}; // pérdida de reparto (dB), valores de ejemplo
+const KIND={cab:'Cabecera',cable:'Cable coaxial',der:'Derivador',rep:'Repartidor',pau:'PAU',toma:'Toma de usuario',carga:'Carga 75 Ω'};
+function ports(n){if(n.t==='cab'||n.t==='cable')return[{name:'Salida',loss:()=>0}];
+ if(n.t==='der'){const d=der(n.id);return[{name:'Paso',loss:()=>d.p}].concat(Array.from({length:d.out},(_,i)=>({name:'Derivación '+(i+1),loss:()=>d.d})));}
+ if(n.t==='rep')return Array.from({length:n.n},(_,i)=>({name:'Salida '+(i+1),loss:()=>REP[n.n]}));
+ if(n.t==='pau'){const p=pau(n.id);const k=p.id==='PAU-4'?4:2;return Array.from({length:k},(_,i)=>({name:'Salida '+(i+1),loss:()=>p.l}));}
+ return[];}
+function syncPorts(n){const k=ports(n).length;n.out=(n.out||[]).slice(0,k);while(n.out.length<k)n.out.push(null);(n.out).forEach(c=>c&&syncPorts(c));return n;}
+function cLoss(n,f){return n.t==='cable'?r1(n.m*CABLE[f]):0;}
+function calcC(root){const info={},issues=[],tomas=[];
+ const walk=(n,inp,path)=>{const o={in:inp,out:{},ports:[]};const thr={};
+  for(const q of FREQ)thr[q.id]=r1(inp[q.id]-cLoss(n,q.id));
+  o.through=thr;
+  if(n.t==='toma'){o.N={lo:r1(thr.lo-TOMA),hi:r1(thr.hi-TOMA)};const ns=[o.N.lo,o.N.hi];o.st=ns.some(x=>state(x)==='r')?'r':ns.some(x=>state(x)==='a')?'a':'g';tomas.push({id:n.uid,N:o.N,st:o.st});}
+  ports(n).forEach((p,i)=>{const lv={};for(const q of FREQ)lv[q.id]=r1(thr[q.id]-p.loss());o.ports.push({name:p.name,loss:p.loss(),lv});
+   const c=n.out[i];if(c)walk(c,lv,path+'.'+i);else if(n.t==='der'||n.t==='rep'||n.t==='pau')issues.push(['a','SALIDA LIBRE ('+p.name.toUpperCase()+') EN '+KIND[n.t].toUpperCase()+' '+n.uid+': CIÉRRALA CON UNA CARGA DE 75 Ω O CONECTA ALGO']);
+   else issues.push(['a','RAMA SIN TERMINAR DESPUÉS DE '+KIND[n.t].toUpperCase()+' '+n.uid]);});
+  info[n.uid]=o;};
+ walk(root,{lo:root.lvl,hi:root.lvl},'r');
+ tomas.forEach(t=>{if(t.st!=='g')issues.push([t.st,'TOMA '+t.id+': '+msg(Math.min(t.N.lo,t.N.hi)<MIN+MARG?Math.min(t.N.lo,t.N.hi):Math.max(t.N.lo,t.N.hi))]);});
+ return{info,issues,tomas};}
+
+
+
+// ===== 20 retos, de menos a más =====
+const P=(o)=>fixDer(Object.assign(fresh(),o));
+const P9=()=>P({plantas:1,viv:2,cab:95,Lc:10,Lv:8,Li:10,der:['D2-16']});
+const P13=()=>P({});
+const LK_ALL=['plantas','viv','cab','cables','der','pau','carga'];
+const RETOS=[
+ {id:'r01',lvl:'Básico',t:'¿Quién reparte en cada planta?',type:'q',txt:'¿Qué elemento saca la señal de la bajante hacia las viviendas de una planta?',opts:['Repartidor','Derivador','PAU','Carga de 75 Ω'],ok:1,why:'El derivador está en el registro secundario de cada planta: deja pasar la señal hacia abajo (paso) y saca una parte hacia las viviendas (derivación).'},
+ {id:'r02',lvl:'Básico',t:'La frontera de la vivienda',type:'q',txt:'¿Dónde termina la red común del edificio y empieza la red interior de la vivienda?',opts:['En la toma','En el PAU','En el RITI','En el derivador'],ok:1,why:'El PAU (punto de acceso al usuario), en el registro de terminación de red de la vivienda, es la frontera entre la red común y la interior.'},
+ {id:'r03',lvl:'Básico',t:'Lo que pide la norma',type:'q',txt:'¿Entre qué niveles debe llegar la TDT a la toma de usuario?',opts:['30 a 70 dBµV','47 a 70 dBµV','47 a 77 dBµV','57 a 80 dBµV'],ok:1,why:'47 a 70 dBµV para TDT (COFDM). 47 a 77 dBµV es para la FI de satélite, que en esta versión no simulamos.'},
+ {id:'r04',lvl:'Básico',t:'El final de la bajante',type:'q',txt:'¿Qué se coloca en la salida de paso del último derivador?',opts:['Nada, se deja libre','Una carga de 75 Ω','Una toma de usuario','Un amplificador'],ok:1,why:'La carga de 75 Ω cierra la línea. Sin ella la señal rebota (reflexiones) y empeora la calidad en todas las tomas.'},
+ {id:'r05',lvl:'Básico',t:'¿Dónde va cada derivador?',type:'q',txt:'Los derivadores con más pérdida de derivación (por ejemplo, 26 dB), ¿dónde se colocan?',opts:['En las plantas cercanas a la cabecera','En las plantas más alejadas de la cabecera','Da igual, todas las plantas igual'],ok:0,why:'Cerca de la cabecera la señal llega fuerte: hay que atenuarla más. Lejos llega débil: se usan derivadores de poca pérdida de derivación.'},
+ {id:'r06',lvl:'Cálculo',t:'Lo que se come el cable',type:'n',txt:'El cable atenúa 0,15 dB/m a 694 MHz. ¿Cuántos dB pierden 25 m de cable a esa frecuencia?',unit:'dB',ans:()=>3.75,tol:0.05,why:'25 m × 0,15 dB/m = 3,75 dB.'},
+ {id:'r07',lvl:'Cálculo',t:'Salida de derivación',type:'n',txt:'Entran 100 dBµV en un derivador D4-18 (derivación 18 dB, paso 2,5 dB). ¿Qué nivel sale por cada salida de derivación?',unit:'dBµV',ans:()=>82,tol:0.05,why:'100 − 18 = 82 dBµV.'},
+ {id:'r08',lvl:'Cálculo',t:'Salida de paso',type:'n',txt:'Con el mismo D4-18 y 100 dBµV de entrada, ¿qué nivel sale por la salida de paso hacia la planta de abajo?',unit:'dBµV',ans:()=>97.5,tol:0.05,why:'100 − 2,5 = 97,5 dBµV. Por el paso se pierde poco: por eso la señal sigue bajando con fuerza.'},
+ {id:'r09',lvl:'Cálculo',t:'Mi primera toma',type:'n',pre:P9,txt:'Edificio de 1 planta: cabecera a 95 dBµV, 10 m de cable hasta un derivador D2-16, 8 m hasta el PAU de 2 salidas (4,5 dB), 10 m hasta la toma (1 dB). Calcula el nivel en la toma a 694 MHz (0,15 dB/m).',unit:'dBµV',ans:()=>calc(P9()).pl[0].f.hi.N,tol:0.1,why:'Pérdidas: 28 m × 0,15 = 4,2 + 16 + 4,5 + 1 = 25,7 dB. Nivel: 95 − 25,7 = 69,3 dBµV. Cumple, pero justo por arriba.'},
+ {id:'r10',lvl:'Diseño',t:'La bajante sin terminar',type:'d',lock:['plantas','viv','cab','cables','der','pau'],pre:()=>P({plantas:3,cab:100,carga:false,der:['D4-26','D4-22','D4-18']}),txt:'Este edificio tiene un fallo de montaje. Encuéntralo y corrígelo.',check:(o,S)=>[S.carga&&o.noRed,'Falta la carga de 75 Ω al final de la bajante.']},
+ {id:'r11',lvl:'Diseño',t:'Toma saturada',type:'d',lock:['plantas','viv','cab','cables','pau','carga'],pre:()=>P({plantas:3,cab:100,der:['D4-14','D4-14','D4-14']}),txt:'El instalador puso el mismo derivador en todas las plantas. Sin tocar la cabecera, consigue que ninguna toma quede en rojo.',check:o=>[o.noRed,'Todavía hay tomas fuera de 47–70 dBµV. Mira qué planta recibe demasiada señal.']},
+ {id:'r12',lvl:'Diseño',t:'Toma débil',type:'d',lock:['plantas','viv','cab','cables','pau','carga'],pre:()=>P({plantas:4,cab:88,der:['D4-26','D4-26','D4-26','D4-26']}),txt:'Ahora pasa lo contrario: las plantas de abajo no llegan. Sin tocar la cabecera, consigue que ninguna toma quede en rojo.',check:o=>[o.noRed,'Todavía hay tomas por debajo de 47 dBµV. Las plantas lejanas necesitan derivadores con menos pérdida.']},
+ {id:'r13',lvl:'Cálculo',t:'La toma más desfavorable',type:'n',pre:P13,txt:'Carga el edificio de ejemplo (4 plantas). ¿Cuál es la pérdida total hasta la toma más desfavorable, a 694 MHz? Usa el paso a paso solo para comprobar.',unit:'dB',ans:()=>calc(P13()).Lmax,tol:0.1,why:'Es la planta con más pérdidas a la frecuencia alta (el cable atenúa más a 694 MHz).'},
+ {id:'r14',lvl:'Cálculo',t:'Nivel mínimo de cabecera',type:'n',pre:P13,txt:'En el mismo edificio, ¿cuál es el nivel mínimo de salida de la cabecera para que la toma más desfavorable reciba 47 dBµV?',unit:'dBµV',ans:()=>calc(P13()).soMin,tol:0.1,why:'Cabecera mínima = 47 + pérdida máxima.'},
+ {id:'r15',lvl:'Cálculo',t:'Nivel máximo de cabecera',type:'n',pre:P13,txt:'¿Y el nivel máximo, para que la toma más favorecida no pase de 70 dBµV?',unit:'dBµV',ans:()=>calc(P13()).soMax,tol:0.1,why:'Cabecera máxima = 70 + pérdida mínima (toma más favorecida, a 470 MHz). La cabecera se ajusta entre el mínimo y el máximo.'},
+ {id:'r16',lvl:'Diseño',t:'Ajusta la cabecera',type:'d',lock:['plantas','viv','cables','der','pau','carga'],pre:()=>P({cab:85}),txt:'La red está bien diseñada, pero la cabecera está mal ajustada. Solo puedes tocar su nivel: deja todas las tomas en verde.',check:o=>[o.all,'Busca un nivel dentro de la ventana de cabecera, con margen por los dos lados.']},
+ {id:'r17',lvl:'Diseño',t:'Elige los derivadores',type:'d',lock:['plantas','viv','cab','cables','pau'],pre:()=>P({plantas:5,viv:2,cab:93,der:['D2-12','D2-12','D2-12','D2-12','D2-12']}),txt:'Edificio de 5 plantas con 2 viviendas por planta y la cabecera fija en 93 dBµV. Elige el derivador de cada planta para que todas las tomas queden en verde.',check:(o,S)=>[o.all&&S.carga,'Todas las tomas deben quedar entre 50 y 67 dBµV a las dos frecuencias.']},
+ {id:'r18',lvl:'Avanzado',t:'Avería en la obra',type:'d',lock:['plantas','viv','cab','cables'],pre:()=>P({plantas:5,cab:95,carga:false,der:['D4-26','D4-14','D4-22','D4-18','D4-18']}),txt:'Un compañero dejó este edificio de 5 plantas a medias y con dos errores. Sin tocar la cabecera ni los cables, déjalo todo en verde.',check:(o,S)=>[o.all&&S.carga,S.carga?'Revisa los derivadores: uno no está en su sitio.':'Hay un error de montaje además de los derivadores.']},
+ {id:'r19',lvl:'Avanzado',t:'Amplificador pequeño',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:88,der:Array(5).fill('D4-26')}),txt:'Edificio de 5 plantas. El amplificador disponible da como máximo 88 dBµV. Diseña la red para que todas las tomas queden en verde sin pasar de 88 dBµV en cabecera.',check:(o,S)=>[o.all&&S.carga&&S.cab<=88,S.cab>88?'La cabecera no puede pasar de 88 dBµV.':'Con poca señal hay que perder menos: elige derivadores de menos pérdida de derivación, sobre todo abajo.']},
+ {id:'r20',lvl:'Avanzado',t:'Proyecto final',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:100,Lc:25,Lp:3.5,Lv:20,Li:15,der:Array(5).fill('D4-14')}),txt:'Edificio de 5 plantas y 4 viviendas por planta, con cables largos ya tendidos. Diseña la red: todas las tomas en verde a 470 y 694 MHz, la bajante bien terminada y una ventana de cabecera de al menos 17 dB.',check:(o,S)=>[o.ok&&(o.soMax-o.soMin)>=17,(o.soMax-o.soMin)<17?'La ventana de cabecera es de '+r1(o.soMax-o.soMin)+' dB: iguala más las pérdidas entre plantas.':'Revisa las tomas que no están en verde y la carga.']}
+];
+
+
+// ===== Módulos Vertical, Horizontal y Compón =====
+const KEY2='ict-sim-v01-mods';let SV=null,SH=null,C=null,histV=[],histH=[],histC=[],selC=null,selPort=null,uidN=1;
+const HELP={
+ cable:'<b>¿Qué atenuación se aplica?</b> Las dos. La TDT va de 470 a 694 MHz y el cable pierde más cuanto más alta es la frecuencia. Por eso cada nivel se calcula dos veces: a 470 MHz (el caso con menos pérdida) y a 694 MHz (el caso con más pérdida). Una toma solo cumple si cumple a las dos.',
+ der:'<b>Qué significa cada dato.</b> Ejemplo: D4-26 (26 / 1,2 dB). «D4»: derivador con 4 salidas de derivación, una por vivienda. «26»: <b>pérdida de derivación</b>, lo que pierde la señal al salir hacia cada vivienda de esa planta. «1,2»: <b>pérdida de paso</b>, lo que pierde la señal al seguir bajando hacia la planta de abajo.',
+ pau:'<b>Qué es la pérdida del PAU.</b> El PAU lleva un repartidor que divide la señal entre las tomas de la vivienda. Con 2 salidas cada toma recibe 4,5 dB menos; con 4 salidas, 8 dB menos: más tomas, menos señal en cada una.'};
+const help=k=>`<p class="help">${HELP[k]}</p>`;
+function load2(){try{const d=JSON.parse(localStorage.getItem(KEY2)||'null');if(d){SV=d.SV;SH=d.SH;C=d.C;uidN=d.uidN||1;lastPre=d.lastPre||'solo';}}catch(e){}
+ if(!SV||!SV.der)SV=freshV();fixDer(SV);if(!SH||!SH.m)SH=freshH();if(!C||!validC(C))C=presetC('solo');}
+function save2(){try{localStorage.setItem(KEY2,JSON.stringify({SV,SH,C,uidN,lastPre}))}catch(e){}}
+const numIn=(id,val,lo,hi,step,lab,dis)=>`<div class="row"><label for="${id}">${lab}</label><input type="number" id="${id}" value="${val}" min="${lo}" max="${hi}" step="${step}"${dis?' disabled':''}></div>`;
+
+// ---------- VERTICAL ----------
+function renderV(){const V=SV,o=calcV(V),fam=DER.filter(d=>d.out===V.viv);
+ const sp=o.spread,cls=sp<=4?'g':sp<=8?'a':'r';
+ $('#v-vertical').innerHTML=`<p class="intro"><b>Pérdidas en vertical</b>: solo la bajante, desde la cabecera hasta la salida de derivación de cada planta. Aquí se reparte la señal entre plantas. Lo que sale por la derivación es lo que recibe la red horizontal (módulo siguiente).</p>
+ <div class="grid"><div>
+ <div class="tools"><button id="vundo">Deshacer</button><button id="vreset">Empezar de cero</button></div><div class="panel"><h3>Cabecera y edificio</h3>${numIn('vcab',V.cab,70,125,0.5,'Nivel de salida de cabecera (dBµV)')}
+  <div class="row"><label for="vpl">Plantas</label><select id="vpl">${Array.from({length:MAXPL},(_,i)=>`<option${V.plantas===i+1?' selected':''}>${i+1}</option>`).join('')}</select></div>
+  <div class="row"><label>Viviendas por planta</label><div class="seg" id="vviv"><button data-n="2" class="${V.viv===2?'on':''}">2</button><button data-n="4" class="${V.viv===4?'on':''}">4</button></div></div></div>
+ <div class="panel"><h3>Cable de la bajante (metros)</h3>${numIn('vLc',V.Lc,1,60,1,'Cabecera → primer derivador')}${numIn('vLp',V.Lp,1,10,0.5,'Entre plantas')}${help('cable')}</div>
+ <div class="panel"><h3>Derivadores</h3>${V.der.map((id,k)=>`<div class="derrow"><label for="vd${k}">Planta ${V.plantas-k}</label><select id="vd${k}" data-k="${k}">${fam.map(d=>`<option value="${d.id}"${d.id===id?' selected':''}>${d.id} (${fmt(d.d)} / ${fmt(d.p)} dB)</option>`).join('')}</select></div>`).join('')}${help('der')}</div>
+ </div><div>
+ <div class="kpis">${kpi(cls,fmt(sp)+' dB','Diferencia entre la planta con más y con menos señal')}${kpi('',fmt(o.max)+' dBµV','Salida de derivación más alta')}${kpi('',fmt(o.min)+' dBµV','Salida de derivación más baja')}</div>
+ <div class="msgs"><div class="${cls}">${sp<=4?'PLANTAS BIEN IGUALADAS: TODAS RECIBEN UNA SEÑAL PARECIDA':sp<=8?'PLANTAS ALGO DESIGUALADAS: AJUSTA LOS DERIVADORES':'PLANTAS MUY DESIGUALADAS: MÁS DERIVACIÓN ARRIBA Y MENOS ABAJO'}</div></div>
+ <div class="svgbox">${drawV(V,o)}</div>
+ <div class="panel" style="margin-top:12px"><h3>Cálculo planta a planta (470 MHz / 694 MHz)</h3><div class="scroll"><table class="calc"><thead><tr><th>Planta</th><th>Cable desde cabecera</th><th>Paso por derivadores de arriba</th><th>Entrada al derivador</th><th>Derivación</th><th>Salida hacia viviendas</th></tr></thead><tbody>
+ ${o.pl.map(r=>`<tr><td><b>${r.num}</b></td><td class="n">${r.Lb} m: −${fmt(r.cab.lo)} / −${fmt(r.cab.hi)}</td><td class="n">−${fmt(r.pas)}</td><td class="n">${fmt(r.ent.lo)} / ${fmt(r.ent.hi)}</td><td class="n">−${fmt(r.d)}</td><td class="n"><b>${fmt(r.sal.lo)} / ${fmt(r.sal.hi)}</b></td></tr>`).join('')}</tbody></table></div>
+ <p class="small">Entrada al derivador = cabecera − cable − pasos anteriores. Salida hacia viviendas = entrada − pérdida de derivación. Todo en dB y dBµV.</p></div>
+ </div></div>`;
+ const ch=fn=>{histV.push(JSON.stringify(SV));fn();fixDer(SV);save2();renderV();};
+ const n=(v,lo,hi)=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?Math.min(hi,Math.max(lo,v)):null;};
+ $('#vcab').onchange=e=>{const v=n(e.target.value,70,125);if(v!=null)ch(()=>SV.cab=v);};
+ $('#vLc').onchange=e=>{const v=n(e.target.value,1,60);if(v!=null)ch(()=>SV.Lc=v);};
+ $('#vLp').onchange=e=>{const v=n(e.target.value,1,10);if(v!=null)ch(()=>SV.Lp=v);};
+ $('#vpl').onchange=e=>ch(()=>SV.plantas=+e.target.value);
+ document.querySelectorAll('#vviv button').forEach(b=>b.onclick=()=>ch(()=>SV.viv=+b.dataset.n));
+ document.querySelectorAll('#v-vertical select[data-k]').forEach(s=>s.onchange=()=>ch(()=>SV.der[+s.dataset.k]=s.value));
+ $('#vundo').onclick=()=>{if(histV.length){SV=JSON.parse(histV.pop());save2();renderV();}};
+ $('#vreset').onclick=()=>ch(()=>{SV=freshV();});}
+function drawV(V,o){const RH=86,top=90,W=820,H=top+V.plantas*RH+40,bx=330;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bajante con sus derivadores"><style>text{font-family:system-ui,sans-serif}</style>`;
+ s+=`<rect x="${bx-70}" y="14" width="140" height="44" rx="8" fill="#1f5fbf"/><text x="${bx}" y="33" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">CABECERA</text><text x="${bx}" y="50" text-anchor="middle" fill="#fff" font-size="13">${fmt(V.cab)} dBµV</text>`;
+ const yl=top+(V.plantas-1)*RH;s+=`<line x1="${bx}" y1="58" x2="${bx}" y2="${yl+34}" stroke="#0b0b10" stroke-width="3"/>`;
+ o.pl.forEach(r=>{const y=top+r.k*RH,c=stCol(Math.abs(r.sal.hi-(o.max+o.min)/2)<=2?'g':Math.abs(r.sal.hi-(o.max+o.min)/2)<=4?'a':'r');
+  s+=`<text x="14" y="${y+5}" font-size="15" font-weight="700">Planta ${r.num}</text>`;
+  s+=`<text x="${bx-40}" y="${y-4}" text-anchor="end" font-size="12" fill="#5b6168">entra al derivador</text><text x="${bx-40}" y="${y+12}" text-anchor="end" font-size="13" font-weight="700">${fmt(r.ent.lo)} / ${fmt(r.ent.hi)}</text>`;
+  s+=`<rect x="${bx-26}" y="${y-18}" width="52" height="36" rx="5" fill="#fff" stroke="#0b0b10" stroke-width="2"/><text x="${bx}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="700">${V.der[r.k]}</text>`;
+  s+=`<line x1="${bx+26}" y1="${y}" x2="${bx+190}" y2="${y}" stroke="#0b0b10" stroke-width="2"/><path d="M${bx+190} ${y-6} L${bx+202} ${y} L${bx+190} ${y+6} Z" fill="#0b0b10"/>`;
+  s+=`<text x="${bx+108}" y="${y-8}" text-anchor="middle" font-size="12" fill="#5b6168">derivación −${fmt(r.d)} dB</text>`;
+  s+=`<rect x="${bx+210}" y="${y-20}" width="250" height="40" rx="8" fill="${c}" fill-opacity="0.12" stroke="${c}"/><text x="${bx+222}" y="${y-3}" font-size="12" fill="#5b6168">hacia las ${V.viv} viviendas</text><text x="${bx+222}" y="${y+13}" font-size="14" font-weight="700">${fmt(r.sal.lo)} / ${fmt(r.sal.hi)} dBµV</text>`;
+  if(r.k<V.plantas-1)s+=`<text x="${bx+8}" y="${y+RH/2+4}" font-size="11" fill="#5b6168">paso −${fmt(r.p)} dB · cable ${fmt(V.Lp)} m</text>`;});
+ s+=`<rect x="${bx-22}" y="${yl+34}" width="44" height="20" rx="3" fill="#fff" stroke="#0b0b10" stroke-width="2"/><text x="${bx}" y="${yl+48}" text-anchor="middle" font-size="11" font-weight="700">75 Ω</text>`;
+ s+=`<text x="${W-10}" y="${H-8}" text-anchor="end" font-size="12" fill="#5b6168">Valores: 470 MHz / 694 MHz (dBµV)</text></svg>`;return s;}
+
+// ---------- HORIZONTAL ----------
+function renderH(){const Hh=SH,o=calcH(Hh);
+ $('#v-horizontal').innerHTML=`<p class="intro"><b>Pérdidas en horizontal</b>: desde la salida de derivación de una planta hasta las tomas de una vivienda. Pasa por el cable hasta el PAU, el reparto del PAU y el cable hasta cada toma.</p>
+ <div class="grid"><div>
+ <div class="tools"><button id="hundo">Deshacer</button><button id="hreset">Empezar de cero</button></div><div class="panel"><h3>Señal de partida</h3>${numIn('hin',Hh.inp,40,100,0.5,'Señal en la salida de derivación (dBµV)')}<input type="range" id="hinR" min="40" max="100" step="0.5" value="${Hh.inp}" style="width:100%" aria-label="Señal en la salida de derivación"><p class="small">Es el valor que calculas en el módulo Vertical.</p></div>
+ <div class="panel"><h3>Cables (metros)</h3>${numIn('hLv',Hh.Lv,1,60,1,'Derivador → PAU')}${o.t.map(t=>numIn('hm'+t.i,Hh.m[t.i],1,40,1,'PAU → toma '+t.room)).join('')}${help('cable')}</div>
+ <div class="panel"><h3>PAU</h3><div class="row"><select id="hpau" style="flex:1">${PAU.map(p=>`<option value="${p.id}"${p.id===Hh.pau?' selected':''}>${esc(p.n)} (${fmt(p.l)} dB)</option>`).join('')}</select></div>${help('pau')}</div>
+ </div><div>
+ <div class="kpis">${o.t.map(t=>kpi(t.st,fmt(Math.min(t.f.lo.N,t.f.hi.N))+' dBµV',t.room+' (peor de las dos)')).join('')}</div>
+ <div class="msgs">${o.t.filter(t=>t.msg).map(t=>`<div class="${t.st}">${esc(t.room.toUpperCase()+': '+t.msg)}</div>`).join('')||'<div class="g">TODAS LAS TOMAS DE LA VIVIENDA ENTRE 50 Y 67 dBµV</div>'}</div>
+ <div class="svgbox">${drawH(Hh,o)}</div>
+ <div class="panel" style="margin-top:12px"><h3>Cálculo toma a toma (470 MHz / 694 MHz)</h3><div class="scroll"><table class="calc"><thead><tr><th>Pérdida</th>${o.t.map(t=>`<th>${t.room}</th>`).join('')}</tr></thead><tbody>
+ ${o.t[0].f.lo.rows.map((r,j)=>`<tr><td>${esc(j===2?'Cable PAU → toma':r[0])}</td>${o.t.map(t=>`<td class="n">${fmt(t.f.lo.rows[j][1])} / ${fmt(t.f.hi.rows[j][1])}</td>`).join('')}</tr>`).join('')}
+ <tr class="tot"><td>Pérdida total</td>${o.t.map(t=>`<td class="n">${fmt(t.f.lo.L)} / ${fmt(t.f.hi.L)}</td>`).join('')}</tr>
+ <tr class="tot"><td>Nivel en toma = ${fmt(Hh.inp)} − pérdida</td>${o.t.map(t=>`<td class="n"><span class="dots" style="background:${stCol(t.st)}"></span>${fmt(t.f.lo.N)} / ${fmt(t.f.hi.N)}</td>`).join('')}</tr></tbody></table></div></div>
+ </div></div>`;
+ const ch=fn=>{histH.push(JSON.stringify(SH));fn();save2();renderH();};
+ const n=(v,lo,hi)=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)?Math.min(hi,Math.max(lo,v)):null;};
+ $('#hin').onchange=e=>{const v=n(e.target.value,40,100);if(v!=null)ch(()=>SH.inp=v);};
+ $('#hinR').onchange=e=>ch(()=>SH.inp=+e.target.value);
+ $('#hLv').onchange=e=>{const v=n(e.target.value,1,60);if(v!=null)ch(()=>SH.Lv=v);};
+ o.t.forEach(t=>$('#hm'+t.i).onchange=e=>{const v=n(e.target.value,1,40);if(v!=null)ch(()=>SH.m[t.i]=v);});
+ $('#hpau').onchange=e=>ch(()=>SH.pau=e.target.value);
+ $('#hundo').onclick=()=>{if(histH.length){SH=JSON.parse(histH.pop());save2();renderH();}};
+ $('#hreset').onclick=()=>ch(()=>{SH=freshH();});}
+function drawH(Hh,o){const n=o.n,RH=78,W=820,H=Math.max(200,n*RH+70),cy=H/2-10,px=330;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Red horizontal de una vivienda"><style>text{font-family:system-ui,sans-serif}</style>`;
+ s+=`<rect x="10" y="${cy-30}" width="150" height="60" rx="8" fill="#fff" stroke="#0b0b10" stroke-width="2"/><text x="85" y="${cy-8}" text-anchor="middle" font-size="12" fill="#5b6168">salida de derivación</text><text x="85" y="${cy+14}" text-anchor="middle" font-size="15" font-weight="700">${fmt(Hh.inp)} dBµV</text>`;
+ s+=`<line x1="160" y1="${cy}" x2="${px}" y2="${cy}" stroke="#0b0b10" stroke-width="3"/><text x="${(160+px)/2}" y="${cy-8}" text-anchor="middle" font-size="12" fill="#5b6168">cable ${fmt(Hh.Lv)} m</text>`;
+ s+=`<rect x="${px}" y="${cy-36}" width="90" height="72" rx="8" fill="#fff" stroke="#1f5fbf" stroke-width="2.5"/><text x="${px+45}" y="${cy-18}" text-anchor="middle" font-size="13" font-weight="700" fill="#1f5fbf">PAU</text><circle cx="${px+30}" cy="${cy+8}" r="9" fill="#fff" stroke="#1f5fbf" stroke-width="2"/><text x="${px+45}" y="${cy+30}" text-anchor="middle" font-size="11" fill="#1f5fbf">−${fmt(pau(Hh.pau).l)} dB</text>`;
+ o.t.forEach((t,i)=>{const y=40+i*((H-80)/Math.max(1,n-1));const yy=n===1?cy:y;
+  s+=`<line x1="${px+39}" y1="${cy+8}" x2="${px+90}" y2="${cy+8+(yy-cy)*0.15}" stroke="#1f5fbf" stroke-width="1.5"/>`;
+  s+=`<polyline points="${px+90},${cy+8+(yy-cy)*0.15} ${px+130},${yy} ${px+260},${yy}" fill="none" stroke="#0b0b10" stroke-width="1.8"/><text x="${px+195}" y="${yy-7}" text-anchor="middle" font-size="12" fill="#5b6168">${fmt(Hh.m[i])} m</text>`;
+  s+=`<circle cx="${px+272}" cy="${yy}" r="11" fill="${stCol(t.st)}" stroke="#0b0b10" stroke-width="1.5"/><text x="${px+292}" y="${yy-3}" font-size="13" font-weight="700">${esc(t.room)}</text><text x="${px+292}" y="${yy+13}" font-size="12">${fmt(t.f.lo.N)} / ${fmt(t.f.hi.N)} dBµV</text>`;});
+ s+=`<text x="${W-10}" y="${H-8}" text-anchor="end" font-size="12" fill="#5b6168">Valores: 470 MHz / 694 MHz</text></svg>`;return s;}
+
+// ---------- COMPÓN (guiado: en cada sitio solo lo que se puede poner) ----------
+let lastMsg='';
+function mk(t,o={}){const n=Object.assign({t,uid:'E'+(uidN++),out:[]},o);if(t==='cab'&&n.lvl==null)n.lvl=90;if(t==='cable'&&n.m==null)n.m=n.z==='baj'?10:n.z==='acom'?10:8;if(t==='der'&&!n.id)n.id='D2-16';if(t==='pau'&&!n.id)n.id='PAU-2';return syncPorts(n);}
+function presetC(k){uidN=1;lastPre=k;lastMsg='';
+ if(k==='solo')return mk('cab',{lvl:90});
+ const planta=(d,id)=>{d.id=id;syncPorts(d);for(let i=1;i<d.out.length;i++){if(i===1){const c=d.out[1]=mk('cable',{z:'acom',m:10});const p=c.out[0]=mk('pau',{id:'PAU-2'});const ci=p.out[0]=mk('cable',{z:'int',m:8});ci.out[0]=mk('toma');p.out[1]=mk('carga');}else d.out[i]=mk('carga');}};
+ const r=mk('cab',{lvl:k==='una'?85:92});const c1=r.out[0]=mk('cable',{z:'baj',m:10});const d1=c1.out[0]=mk('der',{id:'D2-16'});
+ if(k==='una'){planta(d1,'D2-16');d1.out[0]=mk('carga');return r;}
+ planta(d1,'D2-24');const c2=d1.out[0]=mk('cable',{z:'baj',m:3});const d2=c2.out[0]=mk('der',{id:'D2-16'});planta(d2,'D2-16');d2.out[0]=mk('carga');return r;}
+let lastPre='solo';
+function findC(n,uid,par=null,pi=null){if(!n)return null;if(n.uid===uid)return{n,par,pi};for(let i=0;i<(n.out||[]).length;i++){const r=findC(n.out[i],uid,n,i);if(r)return r;}return null;}
+function nDer(n){let k=0,x=n;while(x){if(x.t==='der')k++;x=x.out&&x.out[0];}return k;}
+// qué se puede conectar en la salida i del elemento n, y por qué
+function allowed(n,i){
+ if(n.t==='cab')return{opts:[['cable','Cable de la bajante']],why:'De la cabecera solo sale el cable de la bajante, que baja por el edificio.'};
+ if(n.t==='cable'){if(n.z==='baj')return{opts:[['der','Derivador']],why:'Al final de un tramo de bajante, en el registro secundario de la planta, va un derivador.'};
+  if(n.z==='acom')return{opts:[['pau','PAU']],why:'El cable que sale de la derivación llega al registro de terminación de red de la vivienda: allí está el PAU.'};
+  return{opts:[['toma','Toma de usuario']],why:'El cable de la red interior termina en una toma de usuario.'};}
+ if(n.t==='der'){if(i===0){const full=nDer(C)>=MAXPL;return{opts:(full?[]:[['cable','Cable a la planta de abajo']]).concat([['carga','Carga de 75 Ω (fin de la bajante)']]),why:'Por el paso la señal sigue bajando: o un tramo de cable hasta el derivador de la planta siguiente, o una carga de 75 Ω si es la última planta.'+(full?' Ya tienes '+MAXPL+' plantas, el máximo.':'')};}
+  return{opts:[['cable','Cable a una vivienda'],['carga','Carga de 75 Ω (salida sin usar)']],why:'Cada salida de derivación alimenta una vivienda. Si no se usa, se cierra con una carga de 75 Ω.'};}
+ if(n.t==='pau')return{opts:[['cable','Cable a una toma'],['carga','Carga de 75 Ω (salida sin usar)']],why:'Cada salida del PAU va por un cable a una toma de la vivienda. La que no se use se cierra con una carga.'};
+ return{opts:[],why:''};}
+function zoneFor(n,i){return n.t==='cab'||(n.t==='der'&&i===0)?'baj':n.t==='der'?'acom':'int';}
+function explainAdd(nn,par,i,o){const inf=o.info[nn.uid],lv=x=>fmt(x.lo)+' / '+fmt(x.hi)+' dBµV';
+ if(nn.t==='cable'){const z={baj:'un tramo de la bajante',acom:'el cable desde la derivación hasta la vivienda',int:'un cable de la red interior, del PAU a la toma'}[nn.z];
+  return `Has tendido ${z} (${fmt(nn.m)} m). Pierde ${fmt(cLoss(nn,'lo'))} dB a 470 MHz y ${fmt(cLoss(nn,'hi'))} dB a 694 MHz. Al final del cable llegan ${lv(inf.through)}.`;}
+ if(nn.t==='der'){const d=der(nn.id);return `Has colocado un derivador ${nn.id} en la planta ${nDer(C)} contando desde arriba. Entran ${lv(inf.in)}. Por el paso sigue hacia abajo con ${fmt(d.p)} dB menos y por cada una de sus ${d.out} derivaciones sale hacia una vivienda con ${fmt(d.d)} dB menos.`;}
+ if(nn.t==='pau'){const p=pau(nn.id);return `Has puesto el PAU de la vivienda: aquí acaba la red común y empieza la interior. Entran ${lv(inf.in)} y se reparten entre sus salidas, con ${fmt(p.l)} dB menos en cada una.`;}
+ if(nn.t==='toma'){const N=inf.N,st=inf.st;return `Has conectado una toma: le llegan ${fmt(N.lo)} / ${fmt(N.hi)} dBµV (ya restado 1 dB de la toma). `+(st==='g'?'Está en verde: cumple con margen.':st==='a'?'Está en amarillo: cumple 47–70 dBµV, pero justa.':'Está en rojo: no cumple 47–70 dBµV. '+(Math.min(N.lo,N.hi)<MIN?'Llega poca señal: usa un derivador con menos derivación, acorta cables o sube la cabecera.':'Llega demasiada señal: usa un derivador con más derivación o baja la cabecera.'));}
+ if(nn.t==='carga')return par.t==='der'&&i===0?'Has cerrado el final de la bajante con una carga de 75 Ω: así la señal no rebota hacia arriba.':'Has cerrado una salida sin usar con una carga de 75 Ω.';
+ return '';}
+function label(n){return n.t==='cab'?'Cabecera':n.t==='cable'?fmt(n.m)+' m':n.t==='der'?n.id:n.t==='pau'?n.id:n.t==='toma'?'Toma':'75 Ω';}
+function layoutC(root){const W=108,RH=58;let row=0;const nodes=[],slots=[],edges=[];
+ const walk=(n,depth)=>{const ys=[];(n.out||[]).forEach((c,i)=>{if(c){const y=walk(c,depth+1);ys.push(y);edges.push({from:n,to:c,i,y});}else{const y=row++;ys.push(y);slots.push({par:n,i,depth:depth+1,y});edges.push({from:n,i,y,slot:true});}});
+  const y=ys.length?ys[0]:row++;nodes.push({n,depth,y});return y;};
+ walk(root,0);const pos={};nodes.forEach(o=>pos[o.n.uid]=o);return{nodes,slots,edges,pos,rows:Math.max(row,1),W,RH};}
+function drawC(root,o){const L=layoutC(root),maxD=Math.max(...L.nodes.map(x=>x.depth),...L.slots.map(x=>x.depth),0);
+ const BW=82,BH=40,X=d=>10+d*L.W,Y=r=>30+r*L.RH,Wd=X(maxD)+BW+92,Hd=Y(L.rows)+10;
+ let s=`<svg viewBox="0 0 ${Wd} ${Hd}" style="width:${Wd}px;min-width:0;max-width:none" role="img" aria-label="Red compuesta"><style>text{font-family:system-ui,sans-serif}</style>`;
+ L.edges.forEach(e=>{const p=L.pos[e.from.uid],x1=X(p.depth)+BW,y1=Y(p.y),x2=X(p.depth+1),y2=Y(e.y),xm=x1+6;
+  s+=`<polyline points="${x1},${y1} ${xm},${y1} ${xm},${y2} ${x2},${y2}" fill="none" stroke="${e.slot?'#9aa5b1':'#0b0b10'}" stroke-width="1.8"${e.slot?' stroke-dasharray="4 4"':''}/>`;
+  const pn=ports(e.from)[e.i].name;if(ports(e.from).length>1)s+=`<text x="${xm+4}" y="${y2-5}" font-size="10" fill="#5b6168">${esc(pn==='Paso'?'p':pn.replace('Derivación ','d').replace('Salida ','s'))}</text>`;});
+ L.slots.forEach(sl=>{const x=X(sl.depth),y=Y(sl.y),on=selC===sl.par.uid&&selPort===sl.i;
+  s+=`<g class="slot" data-par="${sl.par.uid}" data-i="${sl.i}" tabindex="0" role="button" aria-label="Conectar en salida libre" style="cursor:pointer"><rect x="${x}" y="${y-16}" width="70" height="32" fill="#fff" fill-opacity="0"/><circle cx="${x+14}" cy="${y}" r="13" fill="${on?'#1f5fbf':'#fff'}" stroke="#1f5fbf" stroke-width="2" stroke-dasharray="${on?'0':'3 3'}"/><text x="${x+14}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="${on?'#fff':'#1f5fbf'}">+</text><text x="${x+32}" y="${y+4}" font-size="11" fill="#9aa5b1">libre</text></g>`;});
+ L.nodes.forEach(({n,depth,y})=>{const x=X(depth),yy=Y(y),inf=o.info[n.uid],on=selC===n.uid;
+  const fill=n.t==='cab'?'#1f5fbf':'#fff',tc=n.t==='cab'?'#fff':'#0b0b10',stc=n.t==='pau'?'#1f5fbf':'#0b0b10';
+  s+=`<g class="node" data-uid="${n.uid}" tabindex="0" role="button" aria-label="${esc(KIND[n.t])}" style="cursor:pointer">`;
+  if(n.t==='toma'){s+=`<circle cx="${x+18}" cy="${yy}" r="14" fill="${stCol(inf.st)}" stroke="${on?'#1f5fbf':'#0b0b10'}" stroke-width="${on?4:2}"/><text x="${x+38}" y="${yy-3}" font-size="12" font-weight="700">${fmt(inf.N.lo)} / ${fmt(inf.N.hi)}</text><text x="${x+38}" y="${yy+12}" font-size="10" fill="#5b6168">toma</text>`;}
+  else if(n.t==='cable'){s+=`<rect x="${x}" y="${yy-BH/2}" width="${BW}" height="${BH}" fill="#fff" fill-opacity="0"/><line x1="${x}" y1="${yy}" x2="${x+BW}" y2="${yy}" stroke="${on?'#d98e04':'#0b0b10'}" stroke-width="${on?6:4}"/><text x="${x+BW/2}" y="${yy-8}" text-anchor="middle" font-size="12" font-weight="700">${fmt(n.m)} m</text><text x="${x+BW/2}" y="${yy+15}" text-anchor="middle" font-size="10" fill="#5b6168">${n.z==='baj'?'bajante':n.z==='acom'?'a vivienda':'interior'}</text>`;}
+  else{s+=`<rect x="${x}" y="${yy-BH/2}" width="${BW}" height="${BH}" rx="6" fill="${fill}" stroke="${on?'#d98e04':stc}" stroke-width="${on?4:2}"/><text x="${x+BW/2}" y="${yy-3}" text-anchor="middle" font-size="12" font-weight="700" fill="${tc}">${esc(label(n))}</text><text x="${x+BW/2}" y="${yy+12}" text-anchor="middle" font-size="10" fill="${n.t==='cab'?'#ffffff':'#5b6168'}">${n.t==='cab'?fmt(n.lvl)+' dBµV':fmt(inf.in.lo)+' / '+fmt(inf.in.hi)}</text>`;}
+  s+=`</g>`;});
+ return s+`</svg>`;}
+function renderC(){const o=calcC(C);if(selC&&!findC(C,selC)){selC=null;selPort=null;}
+ const f=selC?findC(C,selC):null,n=f&&f.n,inf=n&&o.info[n.uid];
+ let insp='<p class="small">Pulsa un <b>+</b> para ver qué se puede conectar en esa salida. Pulsa un elemento para ver sus niveles o cambiar su valor.</p>';
+ if(n&&selPort!=null&&!n.out[selPort]){const a=allowed(n,selPort);
+  insp=`<h3>Salida libre: ${esc(ports(n)[selPort].name)} de ${esc(KIND[n.t].toLowerCase())}</h3><p class="small">${esc(a.why)}</p><div class="opts">${a.opts.map(([t,l])=>`<button data-add="${t}">${esc(l)}</button>`).join('')}</div>`;}
+ else if(n){const pr=n.t==='cab'?numIn('cv',n.lvl,70,125,0.5,'Nivel de salida (dBµV)'):n.t==='cable'?numIn('cv',n.m,1,60,1,'Longitud (m)'):
+   n.t==='der'?`<div class="row"><select id="cv" style="flex:1">${DER.map(d=>`<option value="${d.id}"${d.id===n.id?' selected':''}>${d.id} (${fmt(d.d)} / ${fmt(d.p)} dB)</option>`).join('')}</select></div>`:
+   n.t==='pau'?`<div class="row"><select id="cv" style="flex:1">${PAU.map(p=>`<option value="${p.id}"${p.id===n.id?' selected':''}>${esc(p.n)} (${fmt(p.l)} dB)</option>`).join('')}</select></div>`:'';
+  const lv=n.t==='toma'?`<p><b>Nivel en la toma:</b> ${fmt(inf.N.lo)} / ${fmt(inf.N.hi)} dBµV (470 / 694 MHz).</p>`:n.t==='carga'?'<p class="small">Cierra la línea con su impedancia para que la señal no rebote.</p>':
+   `<p class="small">Entra: <b>${fmt(inf.in.lo)} / ${fmt(inf.in.hi)} dBµV</b></p>${inf.ports.length?`<table class="calc"><thead><tr><th>Salida</th><th>Pierde</th><th>Sale (470 / 694)</th></tr></thead><tbody>${inf.ports.map(p=>`<tr><td>${esc(p.name)}</td><td class="n">${n.t==='cable'?fmt(cLoss(n,'lo'))+' / '+fmt(cLoss(n,'hi')):fmt(p.loss)} dB</td><td class="n">${fmt(p.lv.lo)} / ${fmt(p.lv.hi)}</td></tr>`).join('')}</tbody></table>`:''}`;
+  insp=`<h3>${esc(KIND[n.t])}</h3>${pr}${lv}${f.par?`<div class="row" style="margin-top:10px"><button id="cdel">Quitar${(n.out||[]).some(x=>x)?' (y lo que cuelga de él)':''}</button></div>`:''}${n.t==='cable'?help('cable'):n.t==='der'?help('der'):n.t==='pau'?help('pau'):''}`;}
+ const iss=o.issues.length?o.issues.slice(0,6).map(([c,t])=>`<div class="${c}">${esc(t.replace(/ E\d+/g,''))}</div>`).join('')+(o.issues.length>6?`<div class="a">Y ${o.issues.length-6} AVISOS MÁS</div>`:''):(o.tomas.length?'<div class="g">RED TERMINADA: TODAS LAS SALIDAS CERRADAS Y TODAS LAS TOMAS EN VERDE</div>':'<div class="a">AÚN NO HAY NINGUNA TOMA: SIGUE CONECTANDO HASTA LLEGAR A UNA</div>');
+ $('#v-compon').innerHTML=`<p class="intro"><b>Compón</b>: monta la red pieza a pieza. En cada salida libre (<b>+</b>) solo puedes poner lo que de verdad va ahí, y cada vez que añades algo te explico qué has hecho y qué nivel llega.</p>
+ <div class="grid"><div><div class="tools"><button id="cundo">Deshacer</button><button id="creset">Empezar de cero</button></div>
+ <div class="panel"><h3>Empezar con</h3><div class="opts"><button data-pre="solo">La cabecera sola</button><button data-pre="una">Una planta</button><button data-pre="dos">Dos plantas</button></div></div>
+ ${lastMsg?`<div class="panel" style="border-color:#1f5fbf;background:#e9f0fb"><h3>Lo que has hecho</h3><p style="margin:0">${esc(lastMsg)}</p></div>`:''}
+ <div class="panel" id="insp">${insp}</div></div>
+ <div><div class="msgs">${iss}</div><div class="svgbox">${drawC(C,o)}</div><p class="small">Debajo de cada equipo: el nivel que le entra, a 470 / 694 MHz (dBµV). Salidas: «p» (paso) y «d1, d2…» (derivación) en derivadores; «s1, s2…» en el PAU.</p></div></div>`;
+ const ch=fn=>{histC.push(JSON.stringify({C,uidN,lastMsg}));if(histC.length>60)histC.shift();fn();syncPorts(C);save2();renderC();};
+ document.querySelectorAll('#v-compon [data-pre]').forEach(b=>b.onclick=()=>ch(()=>{C=presetC(b.dataset.pre);selC=null;selPort=null;}));
+ document.querySelectorAll('#v-compon g.node').forEach(g=>{const go=()=>{selC=g.dataset.uid;selPort=null;renderC();};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+ document.querySelectorAll('#v-compon g.slot').forEach(g=>{const go=()=>{selC=g.dataset.par;selPort=+g.dataset.i;renderC();};g.onclick=go;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+ document.querySelectorAll('#v-compon [data-add]').forEach(b=>b.onclick=()=>ch(()=>{const p=findC(C,selC).n,i=selPort,t=b.dataset.add;
+  const nn=mk(t,t==='cable'?{z:zoneFor(p,i),m:zoneFor(p,i)==='baj'&&p.t==='der'?3:undefined}:{});p.out[i]=nn;syncPorts(C);
+  lastMsg=explainAdd(nn,p,i,calcC(C));
+  // tras un cable, se abre directamente su salida para seguir
+  if(t==='cable'){selC=nn.uid;selPort=0;}else if(t==='der'||t==='pau'){selC=nn.uid;selPort=null;}else{selC=null;selPort=null;}}));
+ if($('#cdel'))$('#cdel').onclick=()=>ch(()=>{const r=findC(C,selC);r.par.out[r.pi]=null;lastMsg='Has quitado '+KIND[r.n.t].toLowerCase()+(r.n.out&&r.n.out.some(x=>x)?' y todo lo que colgaba de él':'')+'. La salida vuelve a estar libre.';selC=r.par.uid;selPort=r.pi;});
+ if($('#cv'))$('#cv').onchange=e=>ch(()=>{const nn=findC(C,selC).n,v=e.target.value;
+  if(nn.t==='cab'){const x=parseFloat(v.replace(',','.'));if(isFinite(x))nn.lvl=Math.min(125,Math.max(70,x));lastMsg='Has puesto la cabecera a '+fmt(nn.lvl)+' dBµV: todos los niveles de la red suben o bajan lo mismo.';}
+  else if(nn.t==='cable'){const x=parseFloat(v.replace(',','.'));if(isFinite(x))nn.m=Math.min(60,Math.max(1,x));lastMsg='El cable mide ahora '+fmt(nn.m)+' m y pierde '+fmt(cLoss(nn,'lo'))+' / '+fmt(cLoss(nn,'hi'))+' dB: más metros, más pérdida.';}
+  else{nn.id=v;syncPorts(C);lastMsg=nn.t==='der'?'Has cambiado el derivador por un '+v+': '+fmt(der(v).d)+' dB de derivación y '+fmt(der(v).p)+' dB de paso.'+(der(v).out>2?' Tiene 4 salidas de derivación: las nuevas aparecen libres.':''):'Has cambiado el PAU: ahora pierde '+fmt(pau(v).l)+' dB en cada salida.';}});
+ $('#creset').onclick=()=>ch(()=>{C=presetC(lastPre);selC=null;selPort=null;});
+ $('#cundo').onclick=()=>{if(histC.length){const d=JSON.parse(histC.pop());C=d.C;uidN=d.uidN;lastMsg=d.lastMsg||'';save2();renderC();}};}
+
+function validC(n){if(!n||!n.t)return false;if(n.t==='rep')return false;return (n.out||[]).every(c=>!c||validC(c));}
+
+// ===== Aplicación =====
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=x=>(Math.round(x*100)/100).toLocaleString('es-ES',{maximumFractionDigits:2});
+const KEY='ict-sim-v01';let S=null,hist=[],done={},tries={},reto=null,sel=null,view='disena';
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){S=d.S;done=d.done||{};reto=d.reto||null;$('#alumno').value=d.name||'';}}catch(e){}
+ if(!S||!S.der)S=fresh();fixDer(S);if(reto&&!RETOS.find(r=>r.id===reto))reto=null;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,done,reto,name:$('#alumno').value}))}catch(e){}}
+function push(){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();}
+const locked=k=>!!(reto&&RETOS.find(r=>r.id===reto).lock||[]).includes(k)&&!!reto;
+function isLocked(k){if(!reto)return false;const r=RETOS.find(x=>x.id===reto);return (r.lock||[]).includes(k);}
+const stCol=s=>s==='r'?'#d62828':s==='a'?'#d98e04':'#00a862';
+
+// ---------- controles ----------
+function renderControls(){
+ $('#hcable').innerHTML=help('cable');$('#hder').innerHTML=help('der');$('#hpau2').innerHTML=help('pau');
+ $('#plantas').innerHTML=Array.from({length:MAXPL},(_,i)=>`<option value="${i+1}"${S.plantas===i+1?' selected':''}>${i+1}</option>`).join('');
+ $('#plantas').disabled=isLocked('plantas');
+ document.querySelectorAll('#viv button').forEach(b=>{b.classList.toggle('on',+b.dataset.n===S.viv);b.disabled=isLocked('viv');});
+ $('#cab').value=S.cab;$('#cabR').value=S.cab;$('#cab').disabled=$('#cabR').disabled=isLocked('cab');
+ for(const k of ['Lc','Lp','Lv','Li']){$('#'+k).value=S[k];$('#'+k).disabled=isLocked('cables');}
+ $('#pau').innerHTML=PAU.map(p=>`<option value="${p.id}"${p.id===S.pau?' selected':''}>${esc(p.n)} (${fmt(p.l)} dB)</option>`).join('');$('#pau').disabled=isLocked('pau');
+ $('#carga').checked=!!S.carga;$('#carga').disabled=isLocked('carga');
+ const fam=DER.filter(d=>d.out===S.viv);
+ $('#ders').innerHTML=S.der.map((id,k)=>`<div class="derrow"><label for="d${k}">Planta ${S.plantas-k}</label><select id="d${k}" data-k="${k}"${isLocked('der')?' disabled':''}>${fam.map(d=>`<option value="${d.id}"${d.id===id?' selected':''}>${d.id} (${fmt(d.d)} / ${fmt(d.p)} dB)</option>`).join('')}</select></div>`).join('');
+}
+function change(fn){push();fn();fixDer(S);rerender();}
+function num(v,lo,hi){v=parseFloat(String(v).replace(',','.'));if(!isFinite(v))return null;return Math.min(hi,Math.max(lo,v));}
+function bind(){
+ $('#plantas').onchange=e=>change(()=>{S.plantas=+e.target.value;if(sel!=null&&sel>=S.plantas)sel=null;});
+ document.querySelectorAll('#viv button').forEach(b=>b.onclick=()=>change(()=>{S.viv=+b.dataset.n;}));
+ const setCab=v=>{const n=num(v,70,125);if(n!=null)change(()=>{S.cab=n;});};
+ $('#cab').onchange=e=>setCab(e.target.value);$('#cabR').oninput=e=>{S.cab=+e.target.value;$('#cab').value=S.cab;renderResults();save();};
+ $('#cabR').onchange=e=>setCab(e.target.value);
+ for(const k of ['Lc','Lp','Lv','Li'])$('#'+k).onchange=e=>{const n=num(e.target.value,k==='Lp'?1:1,k==='Lp'?10:60);if(n!=null)change(()=>{S[k]=n;});else renderControls();};
+ $('#pau').onchange=e=>change(()=>{S.pau=e.target.value;});
+ $('#carga').onchange=e=>change(()=>{S.carga=e.target.checked;});
+ $('#ders').onchange=e=>{const k=+e.target.dataset.k;if(isFinite(k))change(()=>{S.der[k]=e.target.value;sel=k;});};
+ $('#undo').onclick=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());fixDer(S);rerender();};
+ $('#reset').onclick=()=>{push();if(reto){S=RETOS.find(r=>r.id===reto).pre();}else S=fresh();sel=null;rerender();};
+ $('#alumno').oninput=save;
+ document.querySelectorAll('#mods button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+}
+
+// ---------- resultados ----------
+function kpi(cls,big,lab){return `<div class="kpi ${cls}"><b>${big}</b><span>${lab}</span></div>`;}
+function renderResults(){const o=calc(S);
+ const wN=Math.min(...o.pl.map(p=>Math.min(p.f.lo.N,p.f.hi.N))),bN=Math.max(...o.pl.map(p=>Math.max(p.f.lo.N,p.f.hi.N)));
+ const ok=o.ok,red=!o.noRed||!S.carga;
+ $('#kpis').innerHTML=kpi(state(wN),fmt(wN)+' dBµV','Toma más débil (planta '+(S.plantas-o.worst.k)+')')+kpi(state(bN),fmt(bN)+' dBµV','Toma más fuerte (planta '+(S.plantas-o.best.k)+')')
+  +kpi(o.soMin<=o.soMax?(o.soMax-o.soMin>=6?'g':'a'):'r',o.soMin<=o.soMax?fmt(o.soMax-o.soMin)+' dB':'sin ventana','Ventana de cabecera')
+  +kpi(ok?'g':red?'r':'a',ok?'CUMPLE':red?'NO CUMPLE':'CON MARGEN JUSTO','Estado de la red');
+ const m=[];o.g.forEach(([c,t])=>m.push([c,t]));
+ o.pl.filter(p=>p.msg).forEach(p=>m.push([p.st,'PLANTA '+p.num+': '+p.msg]));
+ if(!m.length)m.push(['g','TODAS LAS TOMAS ENTRE 50 Y 67 dBµV: RED BIEN EQUILIBRADA']);
+ $('#msgs').innerHTML=m.map(([c,t])=>`<div class="${c}">${esc(t)}</div>`).join('');
+ // ventana de cabecera
+ const sc=v=>Math.min(100,Math.max(0,(v-70)/55*100));
+ $('#winbox').innerHTML=(o.soMin<=o.soMax?`<div class="win" aria-hidden="true"><i style="left:${sc(o.soMin)}%;width:${sc(o.soMax)-sc(o.soMin)}%"></i><b style="left:calc(${sc(S.cab)}% - 2px)"></b></div><p class="small">Ventana: de ${fmt(o.soMin)} a ${fmt(o.soMax)} dBµV.</p><ul class="leg"><li><span class="sw" style="background:#bfe9d4"></span><span><b>Verde</b>: ventana de cabecera. Con la cabecera en esta zona, todas las tomas cumplen 47–70 dBµV.</span></li><li><span class="sw" style="background:#fde8e8;border-color:#f3b4b4"></span><span><b>Rosa (magenta)</b>: fuera de ventana. A la izquierda, alguna toma baja de 47 dBµV; a la derecha, alguna pasa de 70.</span></li><li><span class="sw" style="background:#0b0b10"></span><span><b>Raya negra</b>: el nivel de tu cabecera (${fmt(S.cab)} dBµV).</span></li></ul><p class="small">Escala de 70 a 125 dBµV. Para dejar margen, pon la raya hacia el centro de la zona verde.</p>`
+  :`<p class="small" style="color:#a61b1b;font-weight:700">No hay ventana: la diferencia de pérdidas entre la mejor y la peor toma es mayor de 23 dB.</p>`);
+ $('#svg').innerHTML=draw(o);
+ document.querySelectorAll('#svg g.pl').forEach(g=>{g.onclick=()=>{sel=+g.dataset.k;renderResults();};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=+g.dataset.k;renderResults();}};});
+ renderDetail(o);renderObjective(o);save();
+}
+function draw(o){const n=S.plantas,RH=64,top=96,W=920,H=top+n*RH+70,bx=210;
+ const xs=S.viv===2?[330,600]:[300,455,610,765];let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Esquema de la red de distribución"><style>text{font-family:system-ui,sans-serif}</style>`;
+ // cabecera
+ s+=`<rect x="${bx-70}" y="14" width="140" height="44" rx="8" fill="#1f5fbf"/><text x="${bx}" y="33" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">CABECERA</text><text x="${bx}" y="50" text-anchor="middle" fill="#fff" font-size="13">${fmt(S.cab)} dBµV</text>`;
+ s+=`<text x="${bx+84}" y="40" font-size="12" fill="#5b6168">RITS · ${fmt(S.Lc)} m hasta la primera planta</text>`;
+ const yEnd=top+(n-1)*RH;s+=`<line x1="${bx}" y1="58" x2="${bx}" y2="${yEnd+RH-10}" stroke="#0b0b10" stroke-width="3"/>`;
+ o.pl.forEach(p=>{const y=top+p.k*RH;const on=sel===p.k;
+  s+=`<g class="pl" data-k="${p.k}" tabindex="0" role="button" aria-label="Planta ${p.num}: ver cálculo">`;
+  s+=`<rect x="4" y="${y-RH/2+2}" width="${W-8}" height="${RH-4}" rx="8" fill="${on?'#1f5fbf':'#ffffff'}" fill-opacity="${on?0.1:0}" stroke="${on?'#1f5fbf':'#e1e5ea'}"/>`;
+  s+=`<circle cx="22" cy="${y}" r="7" fill="${stCol(p.st)}"/><text x="36" y="${y+5}" font-size="15" font-weight="700">Planta ${p.num}</text>`;
+  s+=`<rect x="${bx-30}" y="${y-15}" width="60" height="30" rx="5" fill="#fff" stroke="#0b0b10" stroke-width="2"/><text x="${bx}" y="${y+5}" text-anchor="middle" font-size="12" font-weight="700">${S.der[p.k]}</text>`;
+  xs.forEach((x,i)=>{const ly=y-15-i*4,ox=bx+34+i*5,cw=i===0?2:1.5;
+   s+=i===0?`<line x1="${bx+30}" y1="${y}" x2="${x}" y2="${y}" stroke="#0b0b10" stroke-width="2"/>`
+    :`<polyline points="${bx+30},${y} ${ox},${y} ${ox},${ly} ${x-8},${ly} ${x-8},${y} ${x},${y}" fill="none" stroke="#0b0b10" stroke-width="${cw}"/>`;
+   s+=`<rect x="${x}" y="${y-12}" width="40" height="24" rx="4" fill="#fff" stroke="#1f5fbf" stroke-width="2"/><text x="${x+20}" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#1f5fbf">PAU</text>`;
+   s+=`<line x1="${x+40}" y1="${y}" x2="${x+62}" y2="${y}" stroke="#0b0b10" stroke-width="1.5"/><circle cx="${x+70}" cy="${y}" r="8" fill="${stCol(p.st)}" stroke="#0b0b10" stroke-width="1.5"/>`;
+   s+=`<text x="${x+82}" y="${y-1}" font-size="11">${fmt(p.f.lo.N)}</text><text x="${x+82}" y="${y+12}" font-size="11" fill="#5b6168">${fmt(p.f.hi.N)}</text>`;
+   s+=`<text x="${x+20}" y="${y+25}" text-anchor="middle" font-size="10" fill="#5b6168">${p.num}º ${String.fromCharCode(65+i)}</text>`;});
+  s+=`</g>`;});
+ const yc=yEnd+RH-10;
+ s+=S.carga?`<rect x="${bx-22}" y="${yc}" width="44" height="22" rx="3" fill="#fff" stroke="#0b0b10" stroke-width="2"/><text x="${bx}" y="${yc+15}" text-anchor="middle" font-size="11" font-weight="700">75 Ω</text>`
+  :`<text x="${bx}" y="${yc+16}" text-anchor="middle" font-size="13" font-weight="700" fill="#d62828">✕ SIN CARGA</text>`;
+ s+=`<text x="${W-12}" y="${H-12}" text-anchor="end" font-size="12" fill="#5b6168">En cada toma: arriba 470 MHz, abajo 694 MHz (dBµV). Pulsa una planta para ver el cálculo.</text></svg>`;return s;}
+function renderDetail(o){if(sel==null||sel>=S.plantas){$('#detail').innerHTML='<h3>Cálculo paso a paso</h3><p class="small">Pulsa una planta en el esquema para ver cómo se calcula el nivel de sus tomas.</p>';return;}
+ const p=o.pl[sel],a=p.f.lo,b=p.f.hi;
+ $('#detail').innerHTML=`<h3>Cálculo paso a paso · planta ${p.num}</h3><table class="calc"><thead><tr><th>Pérdida</th><th>470 MHz</th><th>694 MHz</th></tr></thead><tbody>`
+  +a.rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])} dB</td><td class="n">${fmt(b.rows[i][1])} dB</td></tr>`).join('')
+  +`<tr class="tot"><td>Pérdida total</td><td class="n">${fmt(a.L)} dB</td><td class="n">${fmt(b.L)} dB</td></tr>`
+  +`<tr class="tot"><td>Nivel en toma = ${fmt(S.cab)} − pérdida total</td><td class="n"><span class="dots" style="background:${stCol(state(a.N))}"></span>${fmt(a.N)} dBµV</td><td class="n"><span class="dots" style="background:${stCol(state(b.N))}"></span>${fmt(b.N)} dBµV</td></tr></tbody></table>`
+  +`<p class="small">Verde: 50 a 67 dBµV. Amarillo: cumple la norma (47 a 70) pero con menos de 3 dB de margen. Rojo: fuera de norma.</p>`;}
+
+// ---------- retos ----------
+function renderObjective(o){const box=$('#objective');if(!reto){box.style.display='none';return;}const r=RETOS.find(x=>x.id===reto);box.style.display='block';
+ box.innerHTML=`<h3>Reto · ${esc(r.t)}</h3><p>${esc(r.txt)}</p>${r.type==='d'?`<div class="row"><button id="chk">Comprobar</button><button id="exit">Salir del reto</button></div><div class="fb" id="ofb"></div>`:`<div class="row"><button id="exit">Volver a los retos</button></div>`}`;
+ $('#exit').onclick=()=>{reto=null;save();rerender();show('retos');};
+ if($('#chk'))$('#chk').onclick=()=>{const[c,why]=r.check(calc(S),S);const fb=$('#ofb');
+  if(c){done[r.id]=true;fb.className='fb ok';fb.textContent='¡Reto superado! Vuelve a la lista para seguir.';}else{fb.className='fb ko';fb.textContent=why;}save();};}
+function renderRetos(){const n=Object.keys(done).filter(k=>done[k]).length;
+ $('#v-retos').innerHTML=`<p>Veinte retos, de menos a más. Los de cálculo se hacen primero a mano; los de diseño se cargan en el simulador y se comprueban.</p><div class="tools"><span><b>${n} de ${RETOS.length}</b> superados</span><button id="rreset">Empezar de cero (borrar mi progreso)</button></div><div class="prog"><i style="width:${n/RETOS.length*100}%"></i></div>`
+ +RETOS.map((r,i)=>`<div class="reto${done[r.id]?' done':''}" id="c-${r.id}"><h3>${i+1}. ${esc(r.t)}<span class="tag">${r.lvl}</span>${done[r.id]?'<span class="tag ok">superado</span>':''}</h3><p>${esc(r.txt)}</p>`
+  +(r.type==='q'?`<div class="opts">${r.opts.map((t,j)=>`<button data-q="${r.id}" data-j="${j}">${esc(t)}</button>`).join('')}</div>`:'')
+  +(r.type==='n'?`<div class="row"><input id="p-${r.id}" inputmode="decimal" placeholder="Tu resultado" style="width:140px" aria-label="Resultado del reto ${i+1}"><span>${r.unit}</span><button data-n="${r.id}">Comprobar</button>${r.pre&&(done[r.id]||(tries[r.id]||0)>=2)?`<button data-go="${r.id}">Ver en el simulador</button>`:''}</div>`:'')
+  +(r.type==='d'?`<div class="row"><button data-go="${r.id}">Cargar reto en el simulador</button></div>`:'')
+  +`<div class="fb" id="f-${r.id}">${done[r.id]&&r.why?esc(r.why):''}</div></div>`).join('');}
+function onRetos(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='rreset'){if(b.dataset.arm){done={};tries={};reto=null;save();renderRetos();}else{b.dataset.arm='1';b.textContent='¿Seguro? Pulsa otra vez para borrar todo';b.style.borderColor='#d62828';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Empezar de cero (borrar mi progreso)';b.style.borderColor='';}},4000);}return;}
+ if(d.q){const r=RETOS.find(x=>x.id===d.q),fb=$('#f-'+r.id);if(+d.j===r.ok){done[r.id]=true;save();renderRetos();}else{fb.className='fb ko';fb.textContent='No es esa. Piensa en qué hace cada elemento (módulo Equipos).';}}
+ if(d.n){const r=RETOS.find(x=>x.id===d.n),v=parseFloat(String($('#p-'+r.id).value).replace(',','.')),fb=$('#f-'+r.id);
+  if(!isFinite(v)){fb.className='fb ko';fb.textContent='Escribe un número.';return;}
+  if(Math.abs(v-r.ans())<=r.tol){done[r.id]=true;save();renderRetos();}
+  else{tries[r.id]=(tries[r.id]||0)+1;const t=tries[r.id];const keep=$('#p-'+r.id).value;renderRetos();$('#p-'+r.id).value=keep;const f=$('#f-'+r.id);f.className='fb ko';
+   f.textContent=t>=3?'Solución: '+fmt(r.ans())+' '+r.unit+'. '+r.why:'No coincide. Revisa las unidades y cada pérdida, y vuelve a intentarlo.';}}
+ if(d.go){const r=RETOS.find(x=>x.id===d.go);push();S=r.pre();reto=r.id;sel=null;show('disena');}}
+
+// ---------- equipos y método ----------
+function sym(k){const b='stroke="#0b0b10" stroke-width="2.5" fill="#fff"';
+ const m={cab:`<line x1="10" y1="40" x2="70" y2="40" stroke="#0b0b10" stroke-width="2.5"/><path d="M70 18 L110 40 L70 62 Z" ${b}/><line x1="110" y1="40" x2="190" y2="40" stroke="#0b0b10" stroke-width="2.5"/>`,
+ cable:`<line x1="10" y1="40" x2="190" y2="40" stroke="#0b0b10" stroke-width="6"/><line x1="10" y1="40" x2="190" y2="40" stroke="#fff" stroke-width="2"/>`,
+ der:`<line x1="70" y1="2" x2="70" y2="24" stroke="#0b0b10" stroke-width="2.5"/><path d="M64 14 L70 22 L76 14" fill="none" stroke="#0b0b10" stroke-width="2"/><rect x="52" y="24" width="36" height="32" ${b}/><line x1="70" y1="56" x2="70" y2="78" stroke="#0b0b10" stroke-width="2.5"/><path d="M64 68 L70 76 L76 68" fill="none" stroke="#0b0b10" stroke-width="2"/><line x1="88" y1="40" x2="130" y2="40" stroke="#0b0b10" stroke-width="2.5"/><path d="M122 34 L130 40 L122 46" fill="none" stroke="#0b0b10" stroke-width="2"/><text x="80" y="12" font-size="11" font-family="system-ui" fill="#5b6168">entrada</text><text x="80" y="76" font-size="11" font-family="system-ui" fill="#5b6168">paso</text><text x="134" y="44" font-size="11" font-family="system-ui" fill="#5b6168">derivación</text>`,
+ rep:`<line x1="10" y1="40" x2="70" y2="40" stroke="#0b0b10" stroke-width="2.5"/><text x="12" y="32" font-size="11" font-family="system-ui" fill="#5b6168">entrada</text><circle cx="85" cy="40" r="15" ${b}/>${[8,29,51,72].map((y,i)=>`<line x1="99" y1="${34+i*4}" x2="160" y2="${y}" stroke="#0b0b10" stroke-width="2"/><text x="166" y="${y+4}" font-size="11" font-family="system-ui" fill="#5b6168">${i+1}</text>`).join('')}`,
+ pau:`<line x1="10" y1="40" x2="70" y2="40" stroke="#0b0b10" stroke-width="2.5"/><rect x="70" y="22" width="60" height="36" rx="5" fill="#fff" stroke="#1f5fbf" stroke-width="2.5"/><text x="100" y="45" text-anchor="middle" font-size="14" font-weight="700" fill="#1f5fbf" font-family="system-ui">PAU</text><line x1="130" y1="32" x2="190" y2="24" stroke="#0b0b10" stroke-width="2"/><line x1="130" y1="48" x2="190" y2="56" stroke="#0b0b10" stroke-width="2"/>`,
+ toma:`<line x1="10" y1="40" x2="80" y2="40" stroke="#0b0b10" stroke-width="2.5"/><circle cx="100" cy="40" r="20" ${b}/><circle cx="100" cy="40" r="6" fill="#0b0b10"/>`,
+ carga:`<line x1="10" y1="40" x2="70" y2="40" stroke="#0b0b10" stroke-width="2.5"/><rect x="70" y="28" width="60" height="24" ${b}/><text x="100" y="45" text-anchor="middle" font-size="13" font-weight="700" font-family="system-ui">75 Ω</text>`,
+ reg:`<rect x="40" y="8" width="120" height="64" rx="4" ${b}/><line x1="40" y1="30" x2="160" y2="30" stroke="#0b0b10" stroke-width="1.5"/><line x1="40" y1="52" x2="160" y2="52" stroke="#0b0b10" stroke-width="1.5"/>`};
+ return `<svg viewBox="0 0 200 80" aria-hidden="true">${m[k]}</svg>`;}
+function eq(ty,title,k,rows,use){return `<div class="eq">${sym(k)}<span class="ty">${esc(ty)}</span><h3>${esc(title)}</h3><dl>${rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><div class="use">${esc(use)}</div></div>`;}
+function renderEquipos(){
+ const d2=DER.filter(d=>d.out===2).map(d=>`${d.id}: ${fmt(d.d)} / ${fmt(d.p)} dB`).join(' · '),d4=DER.filter(d=>d.out===4).map(d=>`${d.id}: ${fmt(d.d)} / ${fmt(d.p)} dB`).join(' · ');
+ $('#v-equipos').innerHTML=`<p>Fichas de los elementos de la red de TDT. Los valores son de ejemplo, parecidos a los de catálogo: en una instalación real se usan los de la hoja del fabricante.</p><div class="eqs">`
+ +eq('Recinto superior','Cabecera (amplificación)','cab',[['Dónde','RITS'],['Dato clave','Nivel de salida (dBµV)'],['En el simulador','70 a 125 dBµV; recomendado ≤ '+CABMAX]],'Recibe la señal de la antena, la filtra y la amplifica. Su nivel de salida es el punto de partida de todos los cálculos.')
+ +eq('Red de distribución','Cable coaxial tipo T100','cable',[['Impedancia','75 Ω'],['Pérdida a 470 MHz (principio de la banda TDT)',fmt(CABLE.lo)+' dB/m'],['Pérdida a 694 MHz (final de la banda TDT)',fmt(CABLE.hi)+' dB/m']],'Lleva la señal por la bajante y hasta las tomas. Pierde más cuanto más largo y cuanto más alta es la frecuencia. Se aplican las dos pérdidas: cada nivel se calcula a 470 MHz y a 694 MHz, y la toma tiene que cumplir en los dos casos.')
+ +eq('Registro secundario','Derivador','der',[['Entrada','Por arriba, desde la cabecera'],['Paso','Por abajo, hacia la planta siguiente. Pierde poco (1 a 4 dB)'],['Derivación','Por el lado, hacia las viviendas. Pierde mucho (12 a 26 dB). D2 tiene 2 salidas de derivación y D4, 4'],['Modelos (derivación / paso)',DER.map(d=>d.id+': '+fmt(d.d)+' / '+fmt(d.p)+' dB').join(' · ')]],'Lectura del nombre: D4-26 = 4 salidas de derivación y 26 dB de pérdida de derivación. Cerca de la cabecera se usan los de mucha derivación; lejos, los de poca.')
+ +eq('Red interior','Repartidor','rep',[['Reparto','Igual en todas las salidas'],['Pérdida por salida','4 dB (2 salidas), 6 dB (3 salidas), 8 dB (4 salidas)']],'Divide la señal en partes iguales. No tiene salida de paso: se usa dentro de la vivienda o en el PAU.')
+ +eq('Registro de terminación de red','PAU (punto de acceso al usuario)','pau',[['Frontera','Red común / red interior'],['PAU con 2 salidas',fmt(PAU[0].l)+' dB en cada salida'],['PAU con 4 salidas',fmt(PAU[1].l)+' dB en cada salida']],'Marca dónde acaba la red del edificio y empieza la de la vivienda. Lleva un repartidor hacia las estancias.')
+ +eq('Vivienda','Toma de usuario (BAT)','toma',[['Pérdida','1 dB'],['Nivel TDT exigido','47 a 70 dBµV']],'Donde se conecta el televisor. Es el punto donde se mide si la instalación cumple.')
+ +eq('Final de la bajante','Carga de 75 Ω','carga',[['Dónde','Salida de paso del último derivador'],['Si falta','Reflexiones: la señal rebota']],'Cierra la línea con su impedancia. Toda salida libre de un derivador o repartidor se cierra con una carga.')
+ +eq('Infraestructura','Registros y recintos','reg',[['RITS','Recinto superior: cabecera'],['Registro secundario','Derivadores de cada planta'],['Registro de terminación de red','PAU de la vivienda']],'Son los «armarios» donde se alojan los equipos. Ayudan a saber qué elemento esperar en cada sitio.')+`</div>`;}
+function renderMetodo(){const T=fresh();const o=calc(T);const k=T.plantas-1,st=steps(T,k,'hi');
+ $('#v-metodo').innerHTML=`<div class="met"><h2>1. Qué hay que conseguir</h2><p>En todas las tomas de usuario, la señal de TDT debe llegar entre <b>47 y 70 dBµV</b>, en toda la banda (de 470 a 694 MHz). Por debajo se ve mal o no se ve; por encima, el receptor se satura.</p>
+ <h2>2. Cómo se calcula el nivel en una toma</h2><div class="formula">Nivel en la toma = nivel de cabecera − pérdidas en vertical − pérdidas en horizontal</div>
+ <p><b>Pérdidas en vertical</b> (módulo Vertical): de la cabecera a la salida de derivación de la planta.</p><ol><li>Cable desde la cabecera hasta el derivador de la planta: metros × dB/m.</li><li>Pérdida de <b>paso</b> de cada derivador que hay por encima.</li><li>Pérdida de <b>derivación</b> del derivador de la planta.</li></ol>
+ <p><b>Pérdidas en horizontal</b> (módulo Horizontal): de la salida de derivación a la toma.</p><ol start="4"><li>Cable hasta el PAU.</li><li>Pérdida del PAU (reparto hacia las tomas).</li><li>Cable hasta la toma y pérdida de la toma.</li></ol>
+ <p>Todo se suma en dB. Cada nivel se calcula a 470 MHz y a 694 MHz: se aplican las dos atenuaciones del cable, y la toma tiene que cumplir en los dos casos. Orden de trabajo recomendado: Vertical, Horizontal, Red completa y, al final, Compón para montar una red pieza a pieza.</p>
+ <h2>3. Ejemplo: planta 1 del edificio de ejemplo, a 694 MHz</h2>
+ <table class="calc"><thead><tr><th>Pérdida</th><th>dB</th></tr></thead><tbody>${st.rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="n">${fmt(r[1])}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td class="n">${fmt(st.L)}</td></tr><tr class="tot"><td>Nivel en toma = ${fmt(T.cab)} − ${fmt(st.L)}</td><td class="n">${fmt(st.N)} dBµV</td></tr></tbody></table>
+ <h2>4. La toma más desfavorable y la más favorecida</h2><p>La <b>más desfavorable</b> es la que tiene más pérdidas (normalmente la planta más lejana, a 694 MHz). La <b>más favorecida</b> es la de menos pérdidas (normalmente la más cercana, a 470 MHz).</p>
+ <h2>5. La ventana de la cabecera</h2><div class="formula">Cabecera mínima = 47 + pérdida máxima &nbsp;·&nbsp; Cabecera máxima = 70 + pérdida mínima</div>
+ <p>En el edificio de ejemplo: mínima ${fmt(o.soMin)} dBµV y máxima ${fmt(o.soMax)} dBµV. La cabecera se ajusta en un punto intermedio, con margen por los dos lados. Si el mínimo sale mayor que el máximo, no hay ajuste posible: hay que <b>igualar las pérdidas</b> entre plantas cambiando derivadores.</p>
+ <h2>6. Cómo equilibrar la red</h2><ul><li>Plantas cercanas a la cabecera: derivadores de <b>mucha</b> pérdida de derivación (24-26 dB).</li><li>Plantas lejanas: derivadores de <b>poca</b> pérdida de derivación (12-14 dB).</li><li>Siempre una <b>carga de 75 Ω</b> al final de la bajante.</li></ul>
+ <h2>7. Colores del simulador</h2><p><span class="dots" style="background:#00a862"></span>Verde: 50 a 67 dBµV, con margen. <span class="dots" style="background:#d98e04"></span>Amarillo: cumple, pero con menos de 3 dB de margen. <span class="dots" style="background:#d62828"></span>Rojo: fuera de 47 a 70 dBµV.</p></div>`;}
+
+// ---------- navegación ----------
+function rerender(){renderControls();renderResults();}
+function show(v){view=v;document.querySelectorAll('#mods button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+ if(v==='retos')renderRetos();if(v==='disena')rerender();if(v==='vertical')renderV();if(v==='horizontal')renderH();if(v==='compon')renderC();save();try{history.replaceState(null,'','#'+v)}catch(e){}window.scrollTo(0,0);}
+load();load2();bind();renderEquipos();renderMetodo();$('#v-retos').addEventListener('click',onRetos);
+window.addEventListener('hashchange',()=>{const v=(location.hash||'').slice(1);if(v!==view&&['equipos','metodo','compon','vertical','horizontal','disena','retos'].includes(v))show(v);});
+const h=(location.hash||'').slice(1);show(['equipos','metodo','compon','vertical','horizontal','disena','retos'].includes(h)?h:'disena');
+
+</script>
+</body></html>
