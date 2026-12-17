@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Simulador de niveles ICT · TDT</title>
-<meta name="claude:search" content="Simulador educativo de ICT: el alumno diseña la red de distribución de TDT de un edificio (cabecera, cable, derivadores, PAU y tomas) y ve el nivel en cada toma frente al margen de 47 a 70 dBµV. Incluye fichas de equipos, método de cálculo y 20 retos.">
+<meta name="claude:search" content="Simulador educativo de ICT: el alumno diseña la red de distribución de TDT de un edificio (cabecera, cable, derivadores, PAU y tomas) y ve el nivel en cada toma frente al margen de 47 a 70 dBµV. Incluye fichas de equipos, método de cálculo y 28 retos.">
 <style>
 :root{color-scheme:light;--bg:#ffffff;--ink:#0b0b10;--mute:#5b6168;--line:#e1e5ea;--card:#f5f7fa;--acc:#1f5fbf;--mist:#e9f0fb;--red:#d62828;--amb:#d98e04;--grn:#00a862}
 *{box-sizing:border-box;min-width:0}
@@ -75,6 +75,7 @@ table.calc tr.tot td{font-weight:700;background:var(--card)}
 .tag{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--mist);color:var(--acc)}
 .tag.ok{background:var(--grn);color:#fff}
 .reto p{margin:6px 0}
+.can{background:#fff;border:1px dashed var(--acc);border-radius:10px;padding:8px 10px;font-size:15px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .fb{font-size:14px;margin-top:6px;font-weight:600}
 .fb.ok{color:#00703f}.fb.ko{color:#a61b1b}
@@ -220,7 +221,7 @@ function calcC(root){const info={},issues=[],tomas=[];
 
 
 
-// ===== 20 retos, de menos a más =====
+// ===== 28 retos, de menos a más =====
 const P=(o)=>fixDer(Object.assign(fresh(),o));
 const P9=()=>P({plantas:1,viv:2,cab:95,Lc:10,Lv:8,Li:10,der:['D2-16']});
 const P13=()=>P({});
@@ -245,7 +246,15 @@ const RETOS=[
  {id:'r17',lvl:'Diseño',t:'Elige los derivadores',type:'d',lock:['plantas','viv','cab','cables','pau'],pre:()=>P({plantas:5,viv:2,cab:93,der:['D2-12','D2-12','D2-12','D2-12','D2-12']}),txt:'Edificio de 5 plantas con 2 viviendas por planta y la cabecera fija en 93 dBµV. Elige el derivador de cada planta para que todas las tomas queden en verde.',check:(o,S)=>[o.all&&S.carga,'Todas las tomas deben quedar entre 50 y 67 dBµV a las dos frecuencias.']},
  {id:'r18',lvl:'Avanzado',t:'Avería en la obra',type:'d',lock:['plantas','viv','cab','cables'],pre:()=>P({plantas:5,cab:95,carga:false,der:['D4-26','D4-14','D4-22','D4-18','D4-18']}),txt:'Un compañero dejó este edificio de 5 plantas a medias y con dos errores. Sin tocar la cabecera ni los cables, déjalo todo en verde.',check:(o,S)=>[o.all&&S.carga,S.carga?'Revisa los derivadores: uno no está en su sitio.':'Hay un error de montaje además de los derivadores.']},
  {id:'r19',lvl:'Avanzado',t:'Amplificador pequeño',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:88,der:Array(5).fill('D4-26')}),txt:'Edificio de 5 plantas. El amplificador disponible da como máximo 88 dBµV. Diseña la red para que todas las tomas queden en verde sin pasar de 88 dBµV en cabecera.',check:(o,S)=>[o.all&&S.carga&&S.cab<=88,S.cab>88?'La cabecera no puede pasar de 88 dBµV.':'Con poca señal hay que perder menos: elige derivadores de menos pérdida de derivación, sobre todo abajo.']},
- {id:'r20',lvl:'Avanzado',t:'Proyecto final',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:100,Lc:25,Lp:3.5,Lv:20,Li:15,der:Array(5).fill('D4-14')}),txt:'Edificio de 5 plantas y 4 viviendas por planta, con cables largos ya tendidos. Diseña la red: todas las tomas en verde a 470 y 694 MHz, la bajante bien terminada y una ventana de cabecera de al menos 17 dB.',check:(o,S)=>[o.ok&&(o.soMax-o.soMin)>=17,(o.soMax-o.soMin)<17?'La ventana de cabecera es de '+r1(o.soMax-o.soMin)+' dB: iguala más las pérdidas entre plantas.':'Revisa las tomas que no están en verde y la carga.']}
+ {id:'r20',lvl:'Avanzado',t:'Proyecto final',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:100,Lc:25,Lp:3.5,Lv:20,Li:15,der:Array(5).fill('D4-14')}),txt:'Edificio de 5 plantas y 4 viviendas por planta, con cables largos ya tendidos. Diseña la red: todas las tomas en verde a 470 y 694 MHz, la bajante bien terminada y una ventana de cabecera de al menos 17 dB.',check:(o,S)=>[o.ok&&(o.soMax-o.soMin)>=17,(o.soMax-o.soMin)<17?(o.soMax<o.soMin?'No hay ventana de cabecera':'La ventana de cabecera es de '+dc(o.soMax-o.soMin)+' dB')+': iguala más las pérdidas entre plantas.':'Revisa las tomas que no están en verde y la carga.']},
+{id:'r21',lvl:'Experto',t:'Cuatro tomas por vivienda',type:'d',lock:['plantas','viv','cab','cables','pau'],pre:()=>P({plantas:4,cab:90,Lv:15,Li:12,pau:'PAU-4',der:Array(4).fill('D4-22')}),txt:'La propiedad quiere 4 tomas en cada vivienda, así que el PAU ya es de 4 salidas (−8 dB) y la cabecera está fija en 90 dBµV. Rehaz la elección de derivadores para que todas las tomas queden en verde.',check:(o,S)=>[o.all&&S.carga,'Con el PAU de 4 salidas se pierden 3,5 dB más en cada vivienda: las plantas de abajo necesitan derivadores de menos pérdida.']},
+ {id:'r22',lvl:'Experto',t:'Bajante alta',type:'d',lock:['plantas','viv','cab','cables'],pre:()=>P({plantas:5,cab:98,Lc:30,Lp:6,carga:false,der:Array(5).fill('D4-14')}),txt:'Edificio de 5 plantas con mucha altura: 30 m de cable hasta la primera planta y 6 m entre plantas. La cabecera está fija en 98 dBµV. Elige derivadores, PAU y final de bajante para dejar todas las tomas en verde.',check:(o,S)=>[o.all&&S.carga,S.carga?'Mira la diferencia entre la planta de arriba y la de abajo: la de arriba necesita mucha pérdida de derivación y la de abajo poca.':'Primero revisa el final de la bajante.']},
+ {id:'r23',lvl:'Experto',t:'Viviendas grandes',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:100,Lv:25,Li:20,der:Array(5).fill('D4-18')}),txt:'Las viviendas son grandes: 25 m del derivador al PAU y 20 m del PAU a la toma. El amplificador no puede dar más de 95 dBµV. Ajusta cabecera, derivadores y PAU para que todas las tomas queden en verde.',check:(o,S)=>[o.all&&S.carga&&S.cab<=95,S.cab>95?'La cabecera no puede pasar de 95 dBµV.':'Con cables tan largos sobra poca señal: usa el PAU que menos pierda y derivadores de poca pérdida abajo.']},
+ {id:'r24',lvl:'Experto',t:'El edificio crece',type:'d',lock:['viv','cables'],pre:()=>P({plantas:3,cab:92,der:['D4-22','D4-18','D4-14']}),txt:'Este edificio de 3 plantas funciona bien, pero se van a construir 2 plantas más. Pasa a 5 plantas y rediseña la red: todas las tomas en verde, bajante terminada y la cabecera en 98 dBµV como mucho.',check:(o,S)=>[S.plantas===5&&o.all&&S.carga&&S.cab<=98,S.plantas!==5?'El edificio tiene que quedar con 5 plantas.':S.cab>98?'La cabecera no puede pasar de 98 dBµV.':'Al añadir plantas por arriba, la señal llega más fuerte a las nuevas y más débil a las de abajo: reparte de nuevo los derivadores.']},
+ {id:'r25',lvl:'Experto',t:'Ahorro en cabecera',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,viv:2,cab:100,Lc:20,Lp:4,Lv:20,Li:18,der:Array(5).fill('D2-16')}),txt:'Edificio de 5 plantas con 2 viviendas por planta y cables largos. Se quiere un amplificador pequeño: consigue todas las tomas en verde con la cabecera en 90 dBµV o menos.',check:(o,S)=>[o.all&&S.carga&&S.cab<=90,S.cab>90?'La cabecera tiene que quedar en 90 dBµV o menos.':'Para bajar la cabecera hay que perder lo mínimo en cada planta sin que la de arriba se pase.']},
+ {id:'r26',lvl:'Experto',t:'Ventana amplia',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:100,Lc:30,Lp:6,der:['D4-14','D4-18','D4-22','D4-26','D4-26']}),txt:'Bajante alta de 5 plantas (30 m hasta la primera planta y 6 m entre plantas). Diseña la red para que todas las tomas queden en verde con una ventana de cabecera de al menos 18 dB, así aguanta los cambios de nivel de la antena.',check:(o,S)=>[o.all&&S.carga&&(o.soMax-o.soMin)>=18,(o.soMax-o.soMin)<18?(o.soMax<o.soMin?'No hay ventana':'La ventana es de '+dc(o.soMax-o.soMin)+' dB')+': iguala más las pérdidas entre la planta más favorable y la más desfavorable.':'La ventana es suficiente: ahora coloca la cabecera dentro de ella con margen.']},
+ {id:'r27',lvl:'Experto',t:'Tres averías',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,viv:2,cab:104,Lc:20,Lp:4,Lv:20,Li:18,pau:'PAU-4',carga:false,der:['D2-12','D2-24','D2-16','D2-12','D2-20']}),txt:'Te llaman a revisar un edificio de 5 plantas en el que nadie ve bien la tele. Hay al menos tres errores. Encuéntralos y deja la red con todas las tomas en verde y una ventana de cabecera de al menos 15 dB.',check:(o,S)=>[o.ok&&(o.soMax-o.soMin)>=15,!S.carga?'Hay un error de montaje al final de la bajante.':(o.soMax-o.soMin)<15?(o.soMax<o.soMin?'No hay ventana':'La ventana es de '+dc(o.soMax-o.soMin)+' dB')+': los derivadores no están bien ordenados por plantas.':'Revisa el nivel de cabecera y el PAU.']},
+ {id:'r28',lvl:'Experto',t:'Red con reserva',type:'d',lock:['plantas','viv','cables'],pre:()=>P({plantas:5,cab:99,der:['D4-14','D4-14','D4-18','D4-22','D4-26']}),txt:'La señal de la antena varía con el tiempo y la cabecera puede subir o bajar 3 dB. Diseña la red de 5 plantas para que todas las tomas sigan en verde aunque la cabecera cambie ±3 dB respecto al nivel que elijas.',check:(o,S)=>[S.carga&&o.soMin+3<=S.cab-3&&S.cab+3<=o.soMax-3,!S.carga?'Falta terminar la bajante.':S.cab-3<o.soMin+3?'Con 3 dB menos en cabecera alguna toma bajaría de 50 dBµV: sube la cabecera o gana ventana.':'Con 3 dB más en cabecera alguna toma pasaría de 67 dBµV: baja la cabecera o gana ventana.']}
 ];
 
 
@@ -453,6 +462,7 @@ function renderControls(){
  $('#carga').checked=!!S.carga;$('#carga').disabled=isLocked('carga');
  const fam=DER.filter(d=>d.out===S.viv);
  $('#ders').innerHTML=S.der.map((id,k)=>`<div class="derrow"><label for="d${k}">Planta ${S.plantas-k}</label><select id="d${k}" data-k="${k}"${isLocked('der')?' disabled':''}>${fam.map(d=>`<option value="${d.id}"${d.id===id?' selected':''}>${d.id} (${fmt(d.d)} / ${fmt(d.p)} dB)</option>`).join('')}</select></div>`).join('');
+ markLocks();
 }
 function change(fn){push();fn();fixDer(S);rerender();}
 function num(v,lo,hi){v=parseFloat(String(v).replace(',','.'));if(!isFinite(v))return null;return Math.min(hi,Math.max(lo,v));}
@@ -523,14 +533,22 @@ function renderDetail(o){if(sel==null||sel>=S.plantas){$('#detail').innerHTML='<
   +`<tr class="tot"><td>Nivel en toma = ${fmt(S.cab)} − pérdida total</td><td class="n"><span class="dots" style="background:${stCol(state(a.N))}"></span>${fmt(a.N)} dBµV</td><td class="n"><span class="dots" style="background:${stCol(state(b.N))}"></span>${fmt(b.N)} dBµV</td></tr></tbody></table>`
   +`<p class="small">Verde: 50 a 67 dBµV. Amarillo: cumple la norma (47 a 70) pero con menos de 3 dB de margen. Rojo: fuera de norma.</p>`;}
 
+const CTRL=[['plantas','plantas (1 · Edificio)'],['viv','viviendas por planta (1 · Edificio)'],['cab','nivel de cabecera (2 · Cabecera)'],['cables','metros de cable (3 · Cables)'],['der','derivadores (4 · Derivadores por planta)'],['pau','tipo de PAU (5 · PAU y final de bajante)'],['carga','carga de 75 Ω (5 · PAU y final de bajante)']];
+function canTxt(r){const c=CTRL.filter(([k])=>!(r.lock||[]).includes(k)).map(x=>x[1]);return `<p class="can"><b>Puedes cambiar:</b> ${c.join(', ')}. Lo demás está bloqueado (🔒). Los controles están en el panel de la izquierda.</p>`;}
+function markLocks(){const map={plantas:'#plantas',viv:'#viv',cab:'#cab',cables:'#Lc',der:'#ders',pau:'#pau',carga:'#carga'};
+ const sec=new Map();for(const[k,s]of Object.entries(map)){const el=$(s);if(!el)continue;let h=el.parentElement;while(h&&!h.querySelector('h3'))h=h.parentElement;if(!h)continue;const h3=h.querySelector('h3');if(!sec.has(h3))sec.set(h3,[]);sec.get(h3).push(k);}
+ for(const[h3,ks]of sec){const all=ks.every(k=>isLocked(k)),any=ks.some(k=>!isLocked(k));h3.querySelectorAll('.lk').forEach(e=>e.remove());if(!reto)continue;
+  h3.insertAdjacentHTML('beforeend',all?' <span class="lk tag" style="background:#eceff3;color:#5b6168">🔒 bloqueado</span>':' <span class="lk tag ok">✎ puedes cambiar</span>');}}
 // ---------- retos ----------
-function renderObjective(o){const box=$('#objective');if(!reto){box.style.display='none';return;}const r=RETOS.find(x=>x.id===reto);box.style.display='block';
- box.innerHTML=`<h3>Reto · ${esc(r.t)}</h3><p>${esc(r.txt)}</p>${r.type==='d'?`<div class="row"><button id="chk">Comprobar</button><button id="exit">Salir del reto</button></div><div class="fb" id="ofb"></div>`:`<div class="row"><button id="exit">Volver a los retos</button></div>`}`;
+function renderObjective(o){const box=$('#objective');if(!reto){box.style.display='none';box.dataset.r='';return;}const r=RETOS.find(x=>x.id===reto);box.style.display='block';
+ if(box.dataset.r===reto)return; // no rehacer el cuadro: si no, el clic en Comprobar se pierde al salir de un campo
+ box.dataset.r=reto;
+ box.innerHTML=`<h3>Reto · ${esc(r.t)}</h3><p>${esc(r.txt)}</p>${r.type==='d'?canTxt(r):''}${r.type==='d'?`<div class="row"><button id="chk">Comprobar</button><button id="exit">Salir del reto</button></div><div class="fb" id="ofb"></div>`:`<div class="row"><button id="exit">Volver a los retos</button></div>`}`;
  $('#exit').onclick=()=>{reto=null;save();rerender();show('retos');};
  if($('#chk'))$('#chk').onclick=()=>{const[c,why]=r.check(calc(S),S);const fb=$('#ofb');
   if(c){done[r.id]=true;fb.className='fb ok';fb.textContent='¡Reto superado! Vuelve a la lista para seguir.';}else{fb.className='fb ko';fb.textContent=why;}save();};}
 function renderRetos(){const n=Object.keys(done).filter(k=>done[k]).length;
- $('#v-retos').innerHTML=`<p>Veinte retos, de menos a más. Los de cálculo se hacen primero a mano; los de diseño se cargan en el simulador y se comprueban.</p><div class="tools"><span><b>${n} de ${RETOS.length}</b> superados</span><button id="rreset">Empezar de cero (borrar mi progreso)</button></div><div class="prog"><i style="width:${n/RETOS.length*100}%"></i></div>`
+ $('#v-retos').innerHTML=`<p>${RETOS.length} retos, de menos a más. Los de cálculo se hacen primero a mano; los de diseño se cargan en el simulador y se comprueban. En cada reto de diseño se indica qué puedes cambiar: el resto queda bloqueado (🔒).</p><div class="tools"><span><b>${n} de ${RETOS.length}</b> superados</span><button id="rreset">Empezar de cero (borrar mi progreso)</button></div><div class="prog"><i style="width:${n/RETOS.length*100}%"></i></div>`
  +RETOS.map((r,i)=>`<div class="reto${done[r.id]?' done':''}" id="c-${r.id}"><h3>${i+1}. ${esc(r.t)}<span class="tag">${r.lvl}</span>${done[r.id]?'<span class="tag ok">superado</span>':''}</h3><p>${esc(r.txt)}</p>`
   +(r.type==='q'?`<div class="opts">${r.opts.map((t,j)=>`<button data-q="${r.id}" data-j="${j}">${esc(t)}</button>`).join('')}</div>`:'')
   +(r.type==='n'?`<div class="row"><input id="p-${r.id}" inputmode="decimal" placeholder="Tu resultado" style="width:140px" aria-label="Resultado del reto ${i+1}"><span>${r.unit}</span><button data-n="${r.id}">Comprobar</button>${r.pre&&(done[r.id]||(tries[r.id]||0)>=2)?`<button data-go="${r.id}">Ver en el simulador</button>`:''}</div>`:'')
@@ -544,7 +562,7 @@ function onRetos(e){const b=e.target.closest('button');if(!b)return;const d=b.da
   if(Math.abs(v-r.ans())<=r.tol){done[r.id]=true;save();renderRetos();}
   else{tries[r.id]=(tries[r.id]||0)+1;const t=tries[r.id];const keep=$('#p-'+r.id).value;renderRetos();$('#p-'+r.id).value=keep;const f=$('#f-'+r.id);f.className='fb ko';
    f.textContent=t>=3?'Solución: '+fmt(r.ans())+' '+r.unit+'. '+r.why:'No coincide. Revisa las unidades y cada pérdida, y vuelve a intentarlo.';}}
- if(d.go){const r=RETOS.find(x=>x.id===d.go);push();S=r.pre();reto=r.id;sel=null;show('disena');}}
+ if(d.go){const r=RETOS.find(x=>x.id===d.go);push();S=r.pre();reto=r.id;sel=null;$('#objective').dataset.r='';show('disena');}}
 
 // ---------- equipos y método ----------
 function sym(k){const b='stroke="#0b0b10" stroke-width="2.5" fill="#fff"';
